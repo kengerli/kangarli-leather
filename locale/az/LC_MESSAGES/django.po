@@ -1,0 +1,192 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kangarli-leather\n"
+"Language: az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Search belts, bags, hats..."
+msgstr "Axtarış: kəmərlər, çantalar, papaqlar..."
+
+msgid "Style AI"
+msgstr "AI Stilist"
+
+msgid "Care Guide"
+msgstr "Dəri qulluğu"
+
+msgid "Cart"
+msgstr "Səbət"
+
+msgid "Log In"
+msgstr "Daxil ol"
+
+msgid "Dashboard"
+msgstr "Kabinet"
+
+msgid "Wishlist"
+msgstr "Seçilmişlər"
+
+msgid "Order History"
+msgstr "Sifarişlərim"
+
+msgid "Log Out"
+msgstr "Çıxış"
+
+msgid "Navigate"
+msgstr "Naviqasiya"
+
+msgid "Shop Catalog"
+msgstr "Kataloq"
+
+msgid "Shopping Cart"
+msgstr "Səbət"
+
+msgid "My Orders"
+msgstr "Sifarişlərim"
+
+msgid "Contact"
+msgstr "Əlaqə"
+
+msgid "Our Story"
+msgstr "Haqqımızda"
+
+msgid "Join The Club"
+msgstr "Kluba qoşulun"
+
+msgid ""
+"Subscribe for exclusive offers, new arrivals and leather care tips delivered"
+" to your inbox."
+msgstr ""
+"Eksklüziv təkliflər, yeniliklər və dəri qulluğu məsləhətləri üçün abunə "
+"olun."
+
+msgid "Your email address"
+msgstr "E-poçt ünvanınız"
+
+msgid "Subscribe"
+msgstr "Abunə ol"
+
+msgid "Subscribed"
+msgstr "Abunəsiniz"
+
+msgid "Secure checkout"
+msgstr "Təhlükəsiz ödəniş"
+
+msgid "Categories"
+msgstr "Kateqoriyalar"
+
+msgid "All Products"
+msgstr "Bütün məhsullar"
+
+msgid "Sort & Filter"
+msgstr "Çeşidləmə və filtrlər"
+
+msgid "Sort By"
+msgstr "Çeşidlə"
+
+msgid "Default (Newest)"
+msgstr "Standart (ən yeni)"
+
+msgid "Price: Low to High"
+msgstr "Qiymət: artan"
+
+msgid "Price: High to Low"
+msgstr "Qiymət: azalan"
+
+msgid "Price Range"
+msgstr "Qiymət aralığı"
+
+msgid "Apply Filters"
+msgstr "Tətbiq et"
+
+msgid "Clear All"
+msgstr "Təmizlə"
+
+msgid "Filters & Categories"
+msgstr "Filtrlər və kateqoriyalar"
+
+msgid "Load More Pieces"
+msgstr "Daha çox göstər"
+
+msgid "Your Saddlebag"
+msgstr "Səbətiniz"
+
+msgid "Premium Item(s)"
+msgstr "premium məhsul"
+
+msgid "Remove"
+msgstr "Sil"
+
+msgid "Back to Collection"
+msgstr "Kolleksiyaya qayıt"
+
+msgid "Your saddlebag is empty"
+msgstr "Səbətiniz boşdur"
+
+msgid "Time to add some premium leather to your collection."
+msgstr "Kolleksiyanıza premium dəri əlavə etməyin vaxtıdır."
+
+msgid "Explore Collection"
+msgstr "Kolleksiyaya bax"
+
+msgid "Order Summary"
+msgstr "Sifariş xülasəsi"
+
+msgid "Subtotal"
+msgstr "Aralıq cəm"
+
+msgid "Shipping"
+msgstr "Çatdırılma"
+
+msgid "Calculated at checkout"
+msgstr "Ödənişdə hesablanır"
+
+msgid "Total"
+msgstr "Cəmi"
+
+msgid "Proceed to Checkout"
+msgstr "Sifarişi rəsmiləşdir"
+
+msgid "Protected by Stripe"
+msgstr "Stripe ilə qorunur"
+
+msgid "Secure Checkout"
+msgstr "Təhlükəsiz ödəniş"
+
+msgid "Checkout"
+msgstr "Sifarişin rəsmiləşdirilməsi"
+
+msgid "First Name"
+msgstr "Ad"
+
+msgid "Last Name"
+msgstr "Soyad"
+
+msgid "Email Address"
+msgstr "E-poçt"
+
+msgid "City"
+msgstr "Şəhər"
+
+msgid "Select your city"
+msgstr "Şəhəri seçin"
+
+msgid "Full Delivery Address"
+msgstr "Tam çatdırılma ünvanı"
+
+msgid "Continue to Payment"
+msgstr "Ödənişə keç"
+
+msgid "Your Order"
+msgstr "Sifarişiniz"
+
+msgid "Delivery"
+msgstr "Çatdırılma"
+
+msgid "Free"
+msgstr "Pulsuz"
+
+msgid "Free delivery on orders over 500 AZN"
+msgstr "500 AZN-dən yuxarı sifarişlərə pulsuz çatdırılma"

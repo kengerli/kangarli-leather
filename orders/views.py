@@ -3,6 +3,7 @@ import datetime
 from django.conf import settings
 from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.core.mail import EmailMultiAlternatives
@@ -15,6 +16,7 @@ from .models import OrderItem, Order
 from .forms import OrderCreateForm
 from .emails import send_premium_invoice
 from cart.cart import Cart
+from store.models import ProductVariant
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -31,6 +33,34 @@ def order_create(request):
         form = OrderCreateForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
+                # Re-validate stock at checkout: the cart only caps quantity
+                # at add-time, items can sell out before the order is placed.
+                # select_for_update locks the variant rows until commit.
+                insufficient = []
+                for item in cart:
+                    product = item['product']
+                    variants = list(
+                        ProductVariant.objects.select_for_update()
+                        .filter(product=product)
+                    )
+                    if variants:
+                        available = next(
+                            (v.stock for v in variants if v.size == item['size']), 0
+                        )
+                    else:
+                        available = product.stock
+                    if item['quantity'] > available:
+                        insufficient.append((product.name, item['size'], available))
+
+                if insufficient:
+                    for name, size, available in insufficient:
+                        messages.error(
+                            request,
+                            f'"{name}" (size {size}): only {available} left in stock. '
+                            f'Please update your cart.'
+                        )
+                    return redirect('cart:cart_detail')
+
                 order = form.save(commit=False)
                 order.user = request.user
                 order.save()
@@ -39,9 +69,11 @@ def order_create(request):
                     OrderItem(
                         order=order,
                         product=item['product'],
-                        price=item['price'],
+                        # unit_price includes the engraving fee when present
+                        price=item['unit_price'],
                         quantity=item['quantity'],
                         size=item['size'],
+                        engraving=item['engraving'],
                     )
                     for item in cart
                 ])
@@ -72,11 +104,14 @@ def payment_process(request):
         for item in order.items.all():
             if item.product is None:
                 continue
+            item_name = item.product.name
+            if item.engraving:
+                item_name += f' — Engraved: "{item.engraving}"'
             line_items.append({
                 'price_data': {
                     'currency': 'azn',
                     'unit_amount': int(item.price * 100),
-                    'product_data': {'name': item.product.name},
+                    'product_data': {'name': item_name},
                 },
                 'quantity': item.quantity,
             })
@@ -94,8 +129,9 @@ def payment_process(request):
             })
 
         try:
+            # No payment_method_types: Stripe automatically offers every method
+            # enabled in the Dashboard — cards, Apple Pay, Google Pay, Link.
             checkout_session = stripe.checkout.Session.create(
-                payment_method_types=['card'],
                 line_items=line_items,
                 mode='payment',
                 success_url=success_url,
@@ -131,24 +167,27 @@ def payment_done(request):
 
 
 @login_required
+def order_certificate(request, order_id):
+    """Download the Certificate of Authenticity for a paid order."""
+    order = get_object_or_404(Order, id=order_id, user=request.user, paid=True)
+    from django.http import HttpResponse
+    from .certificate import build_certificate_pdf
+
+    pdf_bytes = build_certificate_pdf(order)
+    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    response['Content-Disposition'] = (
+        f'attachment; filename="kangarli-certificate-KL-{order.created:%Y}-{order.id:05d}.pdf"'
+    )
+    return response
+
+
+@login_required
 def user_orders(request):
     orders_qs = Order.objects.filter(user=request.user).order_by('-created')
-    now = timezone.now()
 
+    # ship_stage is now a real model property driven by Order.status
     for order in orders_qs:
         order.estimated_delivery = order.created + datetime.timedelta(days=5)
-        if not order.paid:
-            order.ship_stage = 0  # Awaiting payment
-        else:
-            days_passed = (now - order.created).days
-            if days_passed < 1:
-                order.ship_stage = 1   # Placed
-            elif days_passed < 2:
-                order.ship_stage = 2   # Processing
-            elif days_passed < 5:
-                order.ship_stage = 3   # Shipped
-            else:
-                order.ship_stage = 4   # Delivered
 
     paginator = Paginator(orders_qs, 5)
     page_obj = paginator.get_page(request.GET.get('page'))

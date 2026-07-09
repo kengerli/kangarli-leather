@@ -191,23 +191,28 @@ class UserOrdersTests(TestCase):
         response = self.client.get(reverse("orders:user_orders"))
         self.assertEqual(len(list(response.context["orders"])), 1)
 
-    # def test_unpaid_order_has_ship_stage_0(self):
-    #     make_order(self.user, paid=False)
-    #     response = self.client.get(reverse("orders:user_orders"))
-    #     self.assertEqual(list(response.context["orders"])[0].ship_stage, 0)
+    def test_unpaid_order_has_ship_stage_0(self):
+        make_order(self.user, paid=False)
+        response = self.client.get(reverse("orders:user_orders"))
+        self.assertEqual(list(response.context["orders"])[0].ship_stage, 0)
 
-    def test_paid_fresh_order_has_ship_stage_1(self):
-        make_order(self.user, paid=True, created_offset_days=0)
+    def test_paid_order_defaults_to_stage_1(self):
+        # A paid order with no explicit status is at least 'confirmed'
+        make_order(self.user, paid=True)
         response = self.client.get(reverse("orders:user_orders"))
         self.assertEqual(list(response.context["orders"])[0].ship_stage, 1)
 
-    def test_paid_3day_old_order_has_ship_stage_3(self):
-        make_order(self.user, paid=True, created_offset_days=3)
+    def test_shipped_status_gives_stage_3(self):
+        order = make_order(self.user, paid=True)
+        order.status = "shipped"
+        order.save(update_fields=["status"])
         response = self.client.get(reverse("orders:user_orders"))
         self.assertEqual(list(response.context["orders"])[0].ship_stage, 3)
 
-    def test_paid_old_order_has_ship_stage_4(self):
-        make_order(self.user, paid=True, created_offset_days=6)
+    def test_delivered_status_gives_stage_4(self):
+        order = make_order(self.user, paid=True)
+        order.status = "delivered"
+        order.save(update_fields=["status"])
         response = self.client.get(reverse("orders:user_orders"))
         self.assertEqual(list(response.context["orders"])[0].ship_stage, 4)
 

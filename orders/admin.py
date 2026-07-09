@@ -19,6 +19,7 @@ class OrderItemInline(admin.TabularInline):
     model = OrderItem
     raw_id_fields = ['product']
     extra = 0
+    fields = ['product', 'size', 'engraving', 'price', 'quantity', 'get_cost']
     readonly_fields = ['get_cost']
 
     def get_cost(self, obj):
@@ -30,9 +31,10 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'customer', 'email', 'paid_badge', 'invoice_badge', 'total_cost', 'created']
-    list_filter = ['paid', 'invoice_sent', 'created']
-    search_fields = ['id', 'first_name', 'last_name', 'email']
+    list_display = ['id', 'customer', 'email', 'paid_badge', 'status', 'tracking_number', 'invoice_badge', 'total_cost', 'created']
+    list_editable = ['status', 'tracking_number']
+    list_filter = ['paid', 'status', 'invoice_sent', 'created']
+    search_fields = ['id', 'first_name', 'last_name', 'email', 'tracking_number']
     date_hierarchy = 'created'
     list_per_page = 25
     inlines = [OrderItemInline]

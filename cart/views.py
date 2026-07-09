@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 
-from store.models import Product, ProductVariant
+from store.models import Product
 from .cart import Cart
 from .forms import CartAddProductForm
 
@@ -16,22 +16,26 @@ def cart_add(request, product_id):
     if form.is_valid():
         cd = form.cleaned_data
         requested_quantity = cd['quantity']
+        engraving = ''
+        if product.is_engravable:
+            engraving = request.POST.get('engraving', '').strip()[:15]
 
         actual_quantity = cart.add(
             product=product,
             quantity=requested_quantity,
             size=cd['size'],
-            override_quantity=cd['override']
+            override_quantity=cd['override'],
+            engraving=engraving,
         )
 
-        try:
-            variant_stock = ProductVariant.objects.get(
-                product=product, size=cd['size']
-            ).stock
-        except ProductVariant.DoesNotExist:
-            variant_stock = product.stock
+        variant_stock = product.sellable_stock(cd['size'])
 
-        if cd['override']:
+        if actual_quantity == 0:
+            messages.error(
+                request,
+                f'"{product.name}" (size {cd["size"]}) is out of stock.'
+            )
+        elif cd['override']:
             if actual_quantity < requested_quantity:
                 messages.warning(
                     request,

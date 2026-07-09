@@ -1,6 +1,6 @@
 from decimal import Decimal
 from django.conf import settings
-from store.models import Product, ProductVariant
+from store.models import Product
 
 
 class Cart(object):
@@ -11,35 +11,43 @@ class Cart(object):
         self.session = request.session
         self.cart = self.session.get(settings.CART_SESSION_ID) or {}
 
-    def add(self, product, quantity=1, size='Standard', override_quantity=False):
+    def add(self, product, quantity=1, size='Standard', override_quantity=False,
+            engraving=''):
         product_id = str(product.id)
-        item_key = f"{product_id}_{size}"
+        engraving = (engraving or '').strip()[:15]
+        # Same product+size with different engraving = separate cart lines
+        item_key = f"{product_id}_{size}_{engraving}" if engraving else f"{product_id}_{size}"
 
         if item_key not in self.cart:
             self.cart[item_key] = {
                 'quantity': 0,
                 'price': str(product.price),
                 'size': size,
-                'product_id': product_id
+                'product_id': product_id,
+                'engraving': engraving,
             }
 
-        # Берём остаток из варианта; если варианта нет — fallback на product.stock
-        try:
-            variant_stock = ProductVariant.objects.get(product=product, size=size).stock
-        except ProductVariant.DoesNotExist:
-            variant_stock = product.stock
+        # Реальный остаток для выбранного размера. Если у товара есть
+        # варианты, размер без своего варианта продавать нельзя (0) —
+        # никакого тихого fallback на legacy product.stock.
+        available = product.sellable_stock(size)
 
         if override_quantity:
-            new_quantity = min(quantity, variant_stock)
-            self.cart[item_key]['quantity'] = new_quantity
+            new_quantity = min(quantity, available)
         else:
             current_quantity = self.cart[item_key]['quantity']
-            new_quantity = min(current_quantity + quantity, variant_stock)
-            self.cart[item_key]['quantity'] = new_quantity
+            new_quantity = min(current_quantity + quantity, available)
 
+        if new_quantity <= 0:
+            # Нечего продавать — не держим в корзине пустую строку
+            del self.cart[item_key]
+            self.save()
+            return 0
+
+        self.cart[item_key]['quantity'] = new_quantity
         self.save()
         # Возвращаем итоговое количество чтобы view мог показать предупреждение
-        return self.cart[item_key]['quantity']
+        return new_quantity
 
     def save(self):
         self.session[settings.CART_SESSION_ID] = self.cart
@@ -80,7 +88,12 @@ class Cart(object):
             item = stored.copy()  # never mutate the session dict
             item['product'] = products_dict[item['product_id']]
             item['price'] = Decimal(item['price'])
-            item['total_price'] = item['price'] * item['quantity']
+            item['engraving'] = item.get('engraving', '')
+            item['engraving_fee'] = (
+                Decimal(settings.ENGRAVING_FEE) if item['engraving'] else Decimal('0')
+            )
+            item['unit_price'] = item['price'] + item['engraving_fee']
+            item['total_price'] = item['unit_price'] * item['quantity']
             item['item_key'] = key
             yield item
 
@@ -88,4 +101,10 @@ class Cart(object):
         return sum(item['quantity'] for item in self.cart.values())
 
     def get_total_price(self):
-        return sum(Decimal(item['price']) * item['quantity'] for item in self.cart.values())
+        total = Decimal('0')
+        for item in self.cart.values():
+            unit = Decimal(item['price'])
+            if item.get('engraving'):
+                unit += Decimal(settings.ENGRAVING_FEE)
+            total += unit * item['quantity']
+        return total

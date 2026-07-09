@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 {% load static %}
-<html lang="en">
+{% load i18n %}
+{% get_current_language as CUR_LANG %}
+<html lang="{{ CUR_LANG }}">
 <head>
     <link rel="icon" type="image/x-icon" href="{% static 'icons/favicon.ico' %}">
     <meta charset="UTF-8">
@@ -10,17 +12,10 @@
     <!-- CSS: Bootstrap + Icons + Fonts -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Arvo:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'store/css/main.css' %}">
 </head>
 <body>
-
-<!-- ANNOUNCEMENT BAR -->
-<div class="announce-bar">
-    <span><i class="bi bi-truck me-2"></i>Free delivery on orders over 500 AZN</span>
-    <span class="announce-sep d-none d-md-inline"></span>
-    <span class="d-none d-md-inline"><i class="bi bi-award me-2"></i>Handcrafted in Azerbaijan</span>
-</div>
 
 <!-- HEADER -->
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top site-header" id="mainNavbar">
@@ -28,7 +23,7 @@
 
         <!-- Brand -->
         <a class="navbar-brand site-brand" href="{% url 'store:product_list' %}">
-            Kangarli <em>Leather</em>
+            <span class="brand-name">Kangarli Leather</span>
         </a>
 
         <button class="navbar-toggler border-0 shadow-none" type="button"
@@ -45,7 +40,7 @@
                 <div class="input-group w-100 site-search">
                     <input class="form-control border-0 shadow-none"
                            type="search"
-                           placeholder="Search belts, bags, hats..."
+                           placeholder="{% trans 'Search belts, bags, hats...' %}"
                            name="q" id="searchInput" autocomplete="off"
                            value="{{ request.GET.q }}">
                     <div class="position-absolute w-100 shadow" id="searchSuggestions"
@@ -59,16 +54,36 @@
             <!-- Right Nav Items -->
             <div class="d-flex align-items-center ms-lg-4 flex-wrap flex-lg-nowrap" style="gap: 0;">
 
-                <!-- Style AI -->
-                <a href="{% url 'store:ai_stylist' %}" class="nav-top-link">
-                    Style AI
-                </a>
+                <!-- Maison (umbrella: story · makers · care) -->
+                <div class="dropdown">
+                    <button class="nav-top-link dropdown-toggle bg-transparent border-0 shadow-none"
+                            type="button" id="maisonMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                        {% trans "Maison" %}
+                    </button>
+                    <ul class="dropdown-menu border-0 rounded-0 mt-2 acc-dropdown" style="min-width: 210px;">
+                        <li>
+                            <a class="acc-dropdown-item" href="{% url 'store:about' %}">
+                                <i class="bi bi-book"></i>{% trans "Our Story" %}
+                            </a>
+                        </li>
+                        <li>
+                            <a class="acc-dropdown-item" href="{% url 'store:maison' %}">
+                                <i class="bi bi-people"></i>{% trans "The Makers" %}
+                            </a>
+                        </li>
+                        <li>
+                            <a class="acc-dropdown-item" href="{% url 'store:leather_care' %}">
+                                <i class="bi bi-droplet"></i>{% trans "Care Guide" %}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
                 <div class="nav-divider"></div>
 
-                <!-- Care Guide -->
-                <a href="{% url 'store:leather_care' %}" class="nav-top-link">
-                    Care Guide
+                <!-- Style AI -->
+                <a href="{% url 'store:ai_stylist' %}" class="nav-top-link">
+                    {% trans "Style AI" %}
                 </a>
 
                 <div class="nav-divider"></div>
@@ -76,7 +91,7 @@
                 <!-- Cart -->
                 <a href="{% url 'cart:cart_detail' %}" class="nav-top-link position-relative">
                     <i class="bi bi-handbag" style="font-size: 1rem;"></i>
-                    <span class="d-none d-xl-inline ms-1">Cart</span>
+                    <span class="d-none d-xl-inline ms-1">{% trans "Cart" %}</span>
                     {% if cart_items_count %}
                         <span class="cart-badge">{{ cart_items_count }}</span>
                     {% endif %}
@@ -100,17 +115,17 @@
                             </li>
                             <li>
                                 <a class="acc-dropdown-item" href="{% url 'account:dashboard' %}">
-                                    <i class="bi bi-grid"></i>Dashboard
+                                    <i class="bi bi-grid"></i>{% trans "Dashboard" %}
                                 </a>
                             </li>
                             <li>
                                 <a class="acc-dropdown-item" href="{% url 'account:dashboard' %}#wishlist-section">
-                                    <i class="bi bi-heart"></i>Wishlist
+                                    <i class="bi bi-heart"></i>{% trans "Wishlist" %}
                                 </a>
                             </li>
                             <li>
                                 <a class="acc-dropdown-item" href="{% url 'orders:user_orders' %}">
-                                    <i class="bi bi-box-seam"></i>Order History
+                                    <i class="bi bi-box-seam"></i>{% trans "Order History" %}
                                 </a>
                             </li>
                             <li><div class="acc-dropdown-divider"></div></li>
@@ -118,7 +133,7 @@
                                 <form action="{% url 'account:logout' %}" method="post" class="m-0 p-0">
                                     {% csrf_token %}
                                     <button type="submit" class="acc-dropdown-item acc-dropdown-logout w-100">
-                                        <i class="bi bi-box-arrow-right"></i>Log Out
+                                        <i class="bi bi-box-arrow-right"></i>{% trans "Log Out" %}
                                     </button>
                                 </form>
                             </li>
@@ -127,7 +142,7 @@
                 {% else %}
                     <a href="{% url 'account:login' %}" class="nav-top-link">
                         <i class="bi bi-person me-1" style="font-size: 1rem;"></i>
-                        <span class="d-none d-xl-inline">Log In</span>
+                        <span class="d-none d-xl-inline">{% trans "Log In" %}</span>
                     </a>
                 {% endif %}
 
@@ -162,21 +177,20 @@
 
             <!-- Quick Links -->
             <div class="col-6 col-md-2">
-                <p class="footer-col-title">Navigate</p>
+                <p class="footer-col-title">{% trans "Navigate" %}</p>
                 <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><a href="{% url 'store:product_list' %}" class="footer-link">Shop Catalog</a></li>
-                    <li class="mb-2"><a href="{% url 'store:ai_stylist' %}" class="footer-link">Style AI</a></li>
-                    <li class="mb-2"><a href="{% url 'store:leather_care' %}" class="footer-link">Care Guide</a></li>
-                    <li class="mb-2 d-none d-md-block"><a href="{% url 'cart:cart_detail' %}" class="footer-link">Shopping Cart</a></li>
-                    <li class="mb-2 d-none d-md-block"><a href="{% url 'orders:user_orders' %}" class="footer-link">My Orders</a></li>
-                    <li class="mb-2"><a href="{% url 'store:contact' %}" class="footer-link">Contact</a></li>
-                    <li class="mb-2"><a href="{% url 'store:about' %}" class="text-decoration-none footer-link">Our Story</a></li>
+                    <li class="mb-2"><a href="{% url 'store:product_list' %}" class="footer-link">{% trans "Shop Catalog" %}</a></li>
+                    <li class="mb-2"><a href="{% url 'store:ai_stylist' %}" class="footer-link">{% trans "Style AI" %}</a></li>
+                    <li class="mb-2"><a href="{% url 'store:maison' %}" class="footer-link">{% trans "The Makers" %}</a></li>
+                    <li class="mb-2"><a href="{% url 'store:leather_care' %}" class="footer-link">{% trans "Care Guide" %}</a></li>
+                    <li class="mb-2"><a href="{% url 'store:contact' %}" class="footer-link">{% trans "Contact" %}</a></li>
+                    <li class="mb-2"><a href="{% url 'store:about' %}" class="text-decoration-none footer-link">{% trans "Our Story" %}</a></li>
                 </ul>
             </div>
 
             <!-- Contact — скрыт на мобиле -->
             <div class="col-md-2 d-none d-md-block">
-                <p class="footer-col-title">Contact</p>
+                <p class="footer-col-title">{% trans "Contact" %}</p>
                 <ul class="list-unstyled mb-0">
                     <li class="footer-contact-item">
                         <i class="bi bi-envelope"></i>
@@ -199,18 +213,18 @@
 
             <!-- Newsletter -->
             <div class="col-12 col-md-4">
-                <p class="footer-col-title">Join The Club</p>
+                <p class="footer-col-title">{% trans "Join The Club" %}</p>
                 <p class="footer-muted" style="line-height: 1.8; margin-bottom: 20px;">
-                    Subscribe for exclusive offers, new arrivals and leather care tips delivered to your inbox.
+                    {% trans "Subscribe for exclusive offers, new arrivals and leather care tips delivered to your inbox." %}
                 </p>
                 <form id="newsletterForm" class="mb-2">
                     {% csrf_token %}
                     <div class="newsletter-box">
                         <input type="email"
                                id="newsletterEmail"
-                               placeholder="Your email address"
+                               placeholder="{% trans 'Your email address' %}"
                                required>
-                        <button type="submit" id="subscribeBtn">Subscribe</button>
+                        <button type="submit" id="subscribeBtn">{% trans "Subscribe" %}</button>
                     </div>
                 </form>
                 <div id="newsletterFeedback" class="fade-message hidden" style="font-size: 0.78rem; font-weight: 600; margin-top: 8px;"></div>
@@ -222,11 +236,22 @@
         <div class="footer-divider"></div>
 
         <div class="row align-items-center">
-            <div class="col-md-6 mb-2">
+            <div class="col-md-4 mb-2">
                 <p class="footer-bottom-text">&copy; 2026 Kangarli Leather. All rights reserved.</p>
             </div>
-            <div class="col-md-6 text-md-end">
-                <span class="footer-bottom-text me-3">Secure checkout</span>
+            <div class="col-md-4 text-md-center mb-2">
+                <form action="{% url 'set_language' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                    <select name="language" onchange="this.form.submit()" class="lang-select" aria-label="Language">
+                        <option value="en" {% if CUR_LANG == 'en' %}selected{% endif %}>English</option>
+                        <option value="az" {% if CUR_LANG == 'az' %}selected{% endif %}>Azərbaycanca</option>
+                        <option value="ru" {% if CUR_LANG == 'ru' %}selected{% endif %}>Русский</option>
+                    </select>
+                </form>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="footer-bottom-text me-3">{% trans "Secure checkout" %}</span>
                 <i class="bi bi-credit-card footer-pay-icon me-2"></i>
                 <i class="bi bi-stripe footer-pay-icon"></i>
             </div>
@@ -260,36 +285,47 @@
                 });
         });
 
-        // 2. Рассылка
-// 2. Рассылка (с плавным затуханием)
-        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+        // 2. Newsletter — remembers the subscription between visits
+        const newsletterForm  = document.getElementById('newsletterForm');
+        const newsletterEmail = document.getElementById('newsletterEmail');
+        const subscribeBtn    = document.getElementById('subscribeBtn');
+
+        function lockNewsletter(email) {
+            newsletterEmail.value = email;
+            newsletterEmail.disabled = true;
+            subscribeBtn.disabled = true;
+            subscribeBtn.textContent = '{% trans "Subscribed" %}';
+            newsletterForm.querySelector('.newsletter-box').classList.add('is-subscribed');
+        }
+
+        // Restore state on page load
+        const savedEmail = localStorage.getItem('kangarli_newsletter');
+        if (savedEmail) lockNewsletter(savedEmail);
+
+        newsletterForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            const emailInput = document.getElementById('newsletterEmail');
-            const email = emailInput.value;
-            
+            const email = newsletterEmail.value;
+
             fetch("{% url 'store:newsletter_api' %}", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
                 body: JSON.stringify({ email: email })
             }).then(r => r.json()).then(data => {
                 const feedback = document.getElementById('newsletterFeedback');
-                
-                // 1. Задаем правильный цвет и текст в зависимости от успеха
-                feedback.className = 'fade-message small mt-2 fw-bold ' + (data.success ? 'text-success' : 'text-danger');
-                feedback.innerText = (data.success ? '✔ ' : '❌ ') + (data.success ? 'Successfully subscribed!' : data.message);
-                
-                // 2. Показываем сообщение (убираем прозрачность)
-                feedback.classList.remove('hidden');
+                const alreadySubscribed = !data.success && /already subscribed/i.test(data.message || '');
 
-                // 3. Если успех — очищаем поле ввода, чтобы было красиво
-                if(data.success) {
-                    emailInput.value = '';
+                if (data.success || alreadySubscribed) {
+                    localStorage.setItem('kangarli_newsletter', email);
+                    lockNewsletter(email);
+                    feedback.className = 'fade-message small mt-2 fw-bold text-success';
+                    feedback.innerText = data.success ? 'Welcome to the club.' : 'You are already subscribed.';
+                } else {
+                    feedback.className = 'fade-message small mt-2 fw-bold text-danger';
+                    feedback.innerText = data.message || 'Something went wrong.';
                 }
 
-                // 4. Запускаем таймер: через 3.5 секунды сообщение плавно растворится
-                setTimeout(() => {
-                    feedback.classList.add('hidden');
-                }, 3500);
+                feedback.classList.remove('hidden');
+                setTimeout(() => { feedback.classList.add('hidden'); }, 3500);
             });
         });
 

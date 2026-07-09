@@ -1,4 +1,5 @@
 {% extends "store/base.html" %}
+{% load i18n %}
 
 {% block title %}
     Your Shopping Cart - Kangarli Leather
@@ -8,13 +9,13 @@
 
 <div class="western-bg py-5" style="min-height: 80vh;">
     <div class="container">
-        <h1 class="mb-5 fw-bold text-uppercase western-title" style="letter-spacing: 2px;">Your Saddlebag</h1>
+        <h1 class="mb-5 fw-bold text-uppercase western-title" style="letter-spacing: 2px;">{% trans "Your Saddlebag" %}</h1>
 
         <div class="row g-4 g-lg-5">
             <div class="col-lg-8">
                 {% if cart|length > 0 %}
                     <div class="border-top border-bottom western-border py-2 mb-4">
-                        <p class="western-text mb-0">{{ cart|length }} Premium Item(s)</p>
+                        <p class="western-text mb-0">{{ cart|length }} {% trans "Premium Item(s)" %}</p>
                     </div>
 
                     {% for item in cart_items %}
@@ -34,13 +35,22 @@
                             <div class="col-8 col-md-4 mb-3 mb-md-0">
                                 <h5 class="mb-1 fw-bold western-title">{{ product.name }}</h5>
                                 <p class="western-text small mb-1">by {{ product.artisan.name }}</p>
-                                <span class="fw-bold western-title d-block mt-2">{{ item.price|floatformat:"0g" }} AZN</span>
+                                {% if item.engraving %}
+                                    <p class="small mb-1" style="color: #8d6e63;">
+                                        <i class="bi bi-vector-pen me-1"></i><em>"{{ item.engraving }}"</em>
+                                        <span class="text-muted">(+{{ item.engraving_fee|floatformat:"0" }} AZN)</span>
+                                    </p>
+                                {% endif %}
+                                <span class="fw-bold western-title d-block mt-2">{{ item.unit_price|floatformat:"0g" }} AZN</span>
                             </div>
                             
                             <div class="col-6 col-md-3">
                                 <form action="{% url 'cart:cart_add' product.id %}" method="post" class="cart-update-form d-flex flex-column gap-2" style="max-width: 140px;">
                                     {% csrf_token %}
                                     {{ item.update_quantity_form.override }}
+                                    {% if item.engraving %}
+                                        <input type="hidden" name="engraving" value="{{ item.engraving }}">
+                                    {% endif %}
 
                                     <div class="d-flex align-items-center justify-content-between border-bottom western-border pb-1 mb-2">
                                         <span class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem; letter-spacing: 1px;">Size:</span>
@@ -70,7 +80,7 @@
                                 <form action="{% url 'cart:cart_remove' item.item_key %}" method="post">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-link p-0 text-decoration-none small" style="color: #8d6e63;">
-                                        <i class="bi bi-trash3 me-1"></i> Remove
+                                        <i class="bi bi-trash3 me-1"></i> {% trans "Remove" %}
                                     </button>
                                 </form>
                             </div>
@@ -80,16 +90,16 @@
                     
                     <div class="mt-4">
                         <a href="{% url 'store:product_list' %}" class="text-decoration-none fw-bold western-title">
-                            <i class="bi bi-arrow-left me-2"></i>Back to Collection
+                            <i class="bi bi-arrow-left me-2"></i>{% trans "Back to Collection" %}
                         </a>
                     </div>
 
                 {% else %}
                     <div class="text-center py-5 western-card">
                         <i class="bi bi-bag-x" style="font-size: 4rem; color: #d7ccc8;"></i>
-                        <h3 class="mt-3 western-title">Your saddlebag is empty</h3>
-                        <p class="western-text mb-4">Time to add some premium leather to your collection.</p>
-                        <a href="{% url 'store:product_list' %}" class="btn western-btn-primary btn-lg px-5">Explore Collection</a>
+                        <h3 class="mt-3 western-title">{% trans "Your saddlebag is empty" %}</h3>
+                        <p class="western-text mb-4">{% trans "Time to add some premium leather to your collection." %}</p>
+                        <a href="{% url 'store:product_list' %}" class="btn western-btn-primary btn-lg px-5">{% trans "Explore Collection" %}</a>
                     </div>
                 {% endif %}
             </div>
@@ -97,30 +107,30 @@
             {% if cart|length > 0 %}
             <div class="col-lg-4">
                 <div class="western-card p-4" style="position: sticky; top: 90px;">
-                    <h4 class="fw-bold mb-4 western-title border-bottom western-border pb-2">Order Summary</h4>
-                    
+                    <h4 class="fw-bold mb-4 western-title border-bottom western-border pb-2">{% trans "Order Summary" %}</h4>
+
                     <div class="d-flex justify-content-between mb-3 western-text">
-                        <span>Subtotal</span>
+                        <span>{% trans "Subtotal" %}</span>
                         <span class="fw-bold">{{ cart.get_total_price|floatformat:"0g" }} AZN</span>
                     </div>
                     <div class="d-flex justify-content-between mb-3 western-text">
-                        <span>Shipping</span>
-                        <span>Calculated at checkout</span>
+                        <span>{% trans "Shipping" %}</span>
+                        <span>{% trans "Calculated at checkout" %}</span>
                     </div>
-                    
+
                     <hr class="western-border my-4">
-                    
+
                     <div class="d-flex justify-content-between mb-4">
-                        <span class="fw-bold fs-5 western-title">Total</span>
+                        <span class="fw-bold fs-5 western-title">{% trans "Total" %}</span>
                         <span class="fw-bold fs-5 western-title">{{ cart.get_total_price|floatformat:"0g" }} AZN</span>
                     </div>
 
                     <a href="{% url 'orders:order_create' %}" class="btn western-btn-primary btn-lg w-100 mb-3 py-3">
-                        Proceed to Checkout
+                        {% trans "Proceed to Checkout" %}
                     </a>
-                    
+
                     <div class="text-center mt-3">
-                        <small class="d-block mb-2" style="color: #8d6e63;"><i class="bi bi-lock-fill"></i> Protected by Stripe</small>
+                        <small class="d-block mb-2" style="color: #8d6e63;"><i class="bi bi-lock-fill"></i> {% trans "Protected by Stripe" %}</small>
                         <div class="d-flex justify-content-center gap-2 fs-4" style="color: #d7ccc8;">
                             <i class="bi bi-credit-card"></i>
                             <i class="bi bi-stripe"></i>

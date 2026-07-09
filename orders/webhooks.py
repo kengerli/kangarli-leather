@@ -45,20 +45,56 @@ def stripe_webhook(request):
                     # Mark paid + deduct stock only on the first transition.
                     if not order.paid:
                         order.paid = True
-                        order.save(update_fields=['paid'])
+                        order.status = 'confirmed'
+                        order.save(update_fields=['paid', 'status'])
 
                         for item in order.items.select_related('product').all():
                             if item.product is None:
                                 continue
-                            try:
-                                variant = ProductVariant.objects.select_for_update().get(
-                                    product=item.product,
-                                    size=item.size,
+                            variants = list(
+                                ProductVariant.objects.select_for_update()
+                                .filter(product=item.product)
+                            )
+                            if variants:
+                                variant = next(
+                                    (v for v in variants if v.size == item.size), None
                                 )
+                                if variant is None:
+                                    # Data error: the product is variant-managed but
+                                    # this size has no row. Never touch the legacy
+                                    # field here — that desyncs the two stock systems.
+                                    logger.error(
+                                        'Order %s: no variant for product %s size %r; '
+                                        'stock not deducted — fix the variant data.',
+                                        order.id, item.product_id, item.size,
+                                    )
+                                    continue
+                                if variant.stock < item.quantity:
+                                    logger.warning(
+                                        'Oversell on order %s: product %s size %r '
+                                        'stock %s < quantity %s',
+                                        order.id, item.product_id, item.size,
+                                        variant.stock, item.quantity,
+                                    )
                                 variant.stock = max(0, variant.stock - item.quantity)
                                 variant.save(update_fields=['stock'])
-                            except ProductVariant.DoesNotExist:
+                                # Keep the legacy field in sync with the variant sum
+                                total = sum(v.stock for v in variants if v.pk != variant.pk)
+                                total += variant.stock
+                                type(item.product).objects.filter(
+                                    pk=item.product_id
+                                ).update(stock=total)
+                            else:
+                                # Product without variants: legacy field is the
+                                # only stock source.
                                 product = item.product
+                                if product.stock < item.quantity:
+                                    logger.warning(
+                                        'Oversell on order %s: product %s '
+                                        'stock %s < quantity %s',
+                                        order.id, product.id,
+                                        product.stock, item.quantity,
+                                    )
                                 product.stock = max(0, product.stock - item.quantity)
                                 product.save(update_fields=['stock'])
                     else:

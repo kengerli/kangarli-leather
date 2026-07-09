@@ -43,6 +43,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -72,8 +73,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-# Matches the AutoField PKs used in the existing migrations
-DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+# Matches the BigAutoField PKs used in the existing migrations
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # Database
@@ -142,7 +143,15 @@ AUTHENTICATION_BACKENDS = [
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'en'
+
+LANGUAGES = [
+    ('en', 'English'),
+    ('az', 'Azərbaycan dili'),
+    ('ru', 'Русский'),
+]
+
+LOCALE_PATHS = [BASE_DIR / 'locale']
 
 TIME_ZONE = 'UTC'
 
@@ -192,6 +201,18 @@ else:
 
 # Global project variables
 SITE_NAME = 'Kangarli Leather'
+# Absolute base URL used in emails (set to https://... in production)
+SITE_URL = os.getenv('SITE_URL', 'http://127.0.0.1:8000')
+# Public, customer-facing URL for links in emails. Always points at the live
+# site so notifications work even when sent from a local/dev run.
+PUBLIC_SITE_URL = os.getenv('PUBLIC_SITE_URL', 'https://kangarli-leather.onrender.com')
+
+# Flat surcharge for personal engraving/monogram (AZN per item)
+ENGRAVING_FEE = int(os.getenv('ENGRAVING_FEE', '25'))
+
+# Virtual try-on engine: 'mock' (demo composite, no signup), 'replicate', 'fashn'.
+TRYON_BACKEND = os.getenv('TRYON_BACKEND', 'mock')
+TRYON_API_KEY = os.getenv('TRYON_API_KEY', '')
 
 # Key for storing the cart in the user session
 CART_SESSION_ID = 'cart'
@@ -229,6 +250,8 @@ STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET')
 
 # --- GROQ SETTINGS ---
 GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
+# 70B is dramatically better at following catalog facts than 8B
+GROQ_MODEL = os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')
 
 # --- EMAIL SETTINGS ---
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

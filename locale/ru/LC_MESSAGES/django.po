@@ -1,0 +1,192 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kangarli-leather\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Search belts, bags, hats..."
+msgstr "Поиск: ремни, сумки, шляпы..."
+
+msgid "Style AI"
+msgstr "AI-стилист"
+
+msgid "Care Guide"
+msgstr "Уход за кожей"
+
+msgid "Cart"
+msgstr "Корзина"
+
+msgid "Log In"
+msgstr "Войти"
+
+msgid "Dashboard"
+msgstr "Кабинет"
+
+msgid "Wishlist"
+msgstr "Избранное"
+
+msgid "Order History"
+msgstr "Мои заказы"
+
+msgid "Log Out"
+msgstr "Выйти"
+
+msgid "Navigate"
+msgstr "Навигация"
+
+msgid "Shop Catalog"
+msgstr "Каталог"
+
+msgid "Shopping Cart"
+msgstr "Корзина"
+
+msgid "My Orders"
+msgstr "Мои заказы"
+
+msgid "Contact"
+msgstr "Контакты"
+
+msgid "Our Story"
+msgstr "О нас"
+
+msgid "Join The Club"
+msgstr "Вступайте в клуб"
+
+msgid ""
+"Subscribe for exclusive offers, new arrivals and leather care tips delivered"
+" to your inbox."
+msgstr ""
+"Подпишитесь, чтобы получать эксклюзивные предложения, новинки и советы по "
+"уходу за кожей."
+
+msgid "Your email address"
+msgstr "Ваш email"
+
+msgid "Subscribe"
+msgstr "Подписаться"
+
+msgid "Subscribed"
+msgstr "Вы подписаны"
+
+msgid "Secure checkout"
+msgstr "Безопасная оплата"
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "All Products"
+msgstr "Все товары"
+
+msgid "Sort & Filter"
+msgstr "Сортировка и фильтры"
+
+msgid "Sort By"
+msgstr "Сортировать"
+
+msgid "Default (Newest)"
+msgstr "По умолчанию (новинки)"
+
+msgid "Price: Low to High"
+msgstr "Цена: по возрастанию"
+
+msgid "Price: High to Low"
+msgstr "Цена: по убыванию"
+
+msgid "Price Range"
+msgstr "Диапазон цен"
+
+msgid "Apply Filters"
+msgstr "Применить"
+
+msgid "Clear All"
+msgstr "Сбросить"
+
+msgid "Filters & Categories"
+msgstr "Фильтры и категории"
+
+msgid "Load More Pieces"
+msgstr "Показать ещё"
+
+msgid "Your Saddlebag"
+msgstr "Ваша корзина"
+
+msgid "Premium Item(s)"
+msgstr "премиум-товар(ов)"
+
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "Back to Collection"
+msgstr "Назад к коллекции"
+
+msgid "Your saddlebag is empty"
+msgstr "Ваша корзина пуста"
+
+msgid "Time to add some premium leather to your collection."
+msgstr "Самое время добавить немного премиальной кожи."
+
+msgid "Explore Collection"
+msgstr "Смотреть коллекцию"
+
+msgid "Order Summary"
+msgstr "Ваш заказ"
+
+msgid "Subtotal"
+msgstr "Подытог"
+
+msgid "Shipping"
+msgstr "Доставка"
+
+msgid "Calculated at checkout"
+msgstr "Рассчитывается при оформлении"
+
+msgid "Total"
+msgstr "Итого"
+
+msgid "Proceed to Checkout"
+msgstr "Оформить заказ"
+
+msgid "Protected by Stripe"
+msgstr "Защищено Stripe"
+
+msgid "Secure Checkout"
+msgstr "Безопасное оформление"
+
+msgid "Checkout"
+msgstr "Оформление заказа"
+
+msgid "First Name"
+msgstr "Имя"
+
+msgid "Last Name"
+msgstr "Фамилия"
+
+msgid "Email Address"
+msgstr "Email"
+
+msgid "City"
+msgstr "Город"
+
+msgid "Select your city"
+msgstr "Выберите город"
+
+msgid "Full Delivery Address"
+msgstr "Полный адрес доставки"
+
+msgid "Continue to Payment"
+msgstr "Перейти к оплате"
+
+msgid "Your Order"
+msgstr "Ваш заказ"
+
+msgid "Delivery"
+msgstr "Доставка"
+
+msgid "Free"
+msgstr "Бесплатно"
+
+msgid "Free delivery on orders over 500 AZN"
+msgstr "Бесплатная доставка от 500 AZN"

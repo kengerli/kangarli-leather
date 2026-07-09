@@ -1,4 +1,5 @@
 {% extends "store/base.html" %}
+{% load static %}
 
 {% block title %}
     {{ product.name }} - Kangarli Leather
@@ -20,20 +21,182 @@
 
     <div class="row align-items-start">
         <div class="col-md-6 text-center mb-4 mb-md-0">
-            {% if product.image %}
-                <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}" 
-                     style="width: 100%; max-height: 650px; object-fit: contain; mix-blend-mode: multiply;">
+            {% with gallery=product.media_images %}
+            {% if gallery %}
+                <style>
+                /* ===== PRODUCT GALLERY — cover + angles, press-and-hold magnifier ===== */
+                .pgallery { width: 100%; }
+                .pgallery-stage{ position:relative; width:100%; overflow:hidden; cursor:zoom-in;
+                    -webkit-tap-highlight-color:transparent; }
+                .pgallery-stage.is-holding{ cursor:zoom-out; touch-action:none; }
+                .pgallery-main{ display:block; width:100%; max-height:650px; object-fit:contain;
+                    mix-blend-mode:multiply; transform-origin:center center; transition:transform .12s ease-out;
+                    user-select:none; -webkit-user-drag:none; }
+                .pgallery-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:3;
+                    width:2.6rem; height:2.6rem; padding:0; cursor:pointer; border-radius:50%;
+                    background:rgba(22,16,12,.34); border:1px solid rgba(252,251,249,.20);
+                    -webkit-appearance:none; appearance:none; display:flex; align-items:center; justify-content:center;
+                    color:var(--cream); opacity:.92; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+                    box-shadow:0 2px 10px rgba(22,16,12,.22);
+                    transition:opacity .2s ease, transform .2s ease, background .2s ease, border-color .2s ease;
+                    -webkit-tap-highlight-color:transparent; }
+                .pgallery-nav::before{ content:""; display:block; width:.6rem; height:.6rem;
+                    border:solid currentColor; border-width:0 1.5px 1.5px 0; }
+                .pgallery-prev{ left:.5rem; }
+                .pgallery-prev::before{ transform:rotate(135deg); margin-left:.16rem; }
+                .pgallery-next{ right:.5rem; }
+                .pgallery-next::before{ transform:rotate(-45deg); margin-right:.16rem; }
+                .pgallery-nav:hover{ opacity:1; background:rgba(22,16,12,.52); border-color:var(--gold-soft); }
+                .pgallery-prev:hover{ transform:translateY(-50%) translateX(-2px); }
+                .pgallery-next:hover{ transform:translateY(-50%) translateX(2px); }
+                .pgallery-stage.is-holding .pgallery-nav{ opacity:0; pointer-events:none; }
+                .pgallery-thumbs{ display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center; margin-top:1rem; }
+                .pgallery-thumb{ flex:0 0 auto; width:64px; height:64px; padding:0; overflow:hidden; cursor:pointer;
+                    background:var(--cream); border:1px solid var(--bone); transition:var(--transition); }
+                .pgallery-thumb img{ width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply;
+                    transition:transform .3s ease; }
+                .pgallery-thumb:hover{ border-color:var(--gold-soft); }
+                .pgallery-thumb:hover img{ transform:scale(1.06); }
+                .pgallery-thumb.is-active{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold); }
+                @media (max-width: 575px){
+                    .pgallery-thumb{ width:58px; height:58px; }
+                    .pgallery-nav{ width:2.4rem; height:2.4rem; }
+                }
+                </style>
+                <div class="pgallery">
+                    <div class="pgallery-stage" id="pgalleryStage"
+                         aria-label="Press and hold the photo to magnify">
+                        <img class="pgallery-main" id="pgalleryMain"
+                             src="{{ gallery.0.url }}" alt="{{ gallery.0.alt }}" draggable="false">
+                        {% if gallery|length > 1 %}
+                        <button type="button" class="pgallery-nav pgallery-prev" id="pgPrev" aria-label="Previous photo"></button>
+                        <button type="button" class="pgallery-nav pgallery-next" id="pgNext" aria-label="Next photo"></button>
+                        {% endif %}
+                    </div>
+                    {% if gallery|length > 1 %}
+                    <div class="pgallery-thumbs" aria-label="Product photos">
+                        {% for img in gallery %}
+                        <button type="button" class="pgallery-thumb{% if forloop.first %} is-active{% endif %}"
+                                data-index="{{ forloop.counter0 }}" aria-label="View photo {{ forloop.counter }}">
+                            <img src="{{ img.url }}" alt="{{ img.alt }}" draggable="false">
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
             {% else %}
                 <img src="https://placehold.co/600x600?text=No+Image" class="img-fluid rounded" alt="No image">
             {% endif %}
+            {% endwith %}
+
+            {% if product.image %}
+            <!-- ===== VIRTUAL TRY-ON · ON MODEL (collapsible) ===== -->
+            <div class="tryon-box mt-4" data-url="{% url 'store:mannequin_tryon' product.id %}">
+                <button type="button" class="tryon-toggle" aria-expanded="false">
+                    <span class="tryon-toggle-label">
+                        <i class="bi bi-stars"></i>Virtual Try-On
+                        <span class="tryon-tag">Preview</span>
+                    </span>
+                    <i class="bi bi-chevron-down tryon-chevron"></i>
+                </button>
+                <div class="tryon-panel">
+                    <div class="tryon-panel-inner">
+                        <p class="tryon-sub">See this piece styled on our studio model.</p>
+                        <div class="tryon-status" style="display:none;">
+                            <span class="spinner-border spinner-border-sm me-2"></span>Styling the look…
+                        </div>
+                        <div class="tryon-result" style="display:none;">
+                            <img class="tryon-img" src="" alt="On-model preview">
+                        </div>
+                        <div class="tryon-error" style="display:none;"></div>
+                        <p class="tryon-fine">AI Silhouette Preview (BETA). Try-on with your own photo coming soon for members.</p>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                .tryon-box{ border:1px solid var(--bone); background:var(--cream); }
+                .tryon-toggle{ width:100%; display:flex; align-items:center; justify-content:space-between;
+                    background:transparent; border:0; padding:.9rem 1rem; cursor:pointer; color:var(--leather); }
+                .tryon-toggle-label{ display:flex; align-items:center; gap:.55rem;
+                    text-transform:uppercase; letter-spacing:1.5px; font-size:.78rem; font-weight:700; }
+                .tryon-toggle-label .bi-stars{ color:var(--leather); }
+                .tryon-tag{ text-transform:uppercase; letter-spacing:1px; font-size:.58rem; font-weight:600;
+                    color:var(--taupe); border:1px solid var(--linen); padding:.12rem .45rem; }
+                .tryon-chevron{ color:var(--taupe); transition:transform .25s ease; }
+                .tryon-box.open .tryon-chevron{ transform:rotate(180deg); }
+                .tryon-toggle:hover .tryon-chevron,
+                .tryon-toggle:hover .tryon-toggle-label{ color:var(--saddle); }
+                .tryon-panel{ overflow:hidden; max-height:0; transition:max-height .3s cubic-bezier(0.4,0,0.2,1); }
+                .tryon-box.open .tryon-panel{ max-height:820px; }
+                .tryon-panel-inner{ padding:.2rem 1rem 1.1rem; border-top:1px solid var(--bone); }
+                .tryon-sub{ font-size:.8rem; color:var(--taupe); margin:.85rem 0 .9rem; }
+                .tryon-status{ text-align:center; font-size:.8rem; color:var(--taupe); padding:.5rem 0; }
+                .tryon-result{ text-align:center; }
+                .tryon-img{ max-width:100%; max-height:560px; border:1px solid var(--bone); background:#fff; }
+                .tryon-error{ font-size:.78rem; color:#b03a2e; }
+                .tryon-fine{ font-size:.68rem; color:var(--stone); margin:.75rem 0 0; }
+            </style>
+
+            <script>
+            (function(){
+                var box = document.querySelector('.tryon-box');
+                if(!box) return;
+                var toggle = box.querySelector('.tryon-toggle');
+                var baseUrl = box.getAttribute('data-url');
+                var statusEl = box.querySelector('.tryon-status');
+                var resultEl = box.querySelector('.tryon-result');
+                var imgEl = box.querySelector('.tryon-img');
+                var errEl = box.querySelector('.tryon-error');
+                var loaded = false;
+
+                function load(){
+                    loaded = true;
+                    errEl.style.display='none';
+                    resultEl.style.display='none';
+                    statusEl.style.display='block';
+                    fetch(baseUrl, {headers:{'X-Requested-With':'fetch'}})
+                        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+                        .then(function(res){
+                            statusEl.style.display='none';
+                            if(res.d && res.d.ok){
+                                var u = res.d.result_url;
+                                imgEl.src = u + (u.indexOf('?')>-1?'&':'?') + 't=' + Date.now();
+                                resultEl.style.display='block';
+                            } else {
+                                errEl.textContent = (res.d && res.d.error) || 'Something went wrong.';
+                                errEl.style.display='block';
+                                loaded = false;   // let the next open retry
+                            }
+                        })
+                        .catch(function(){
+                            statusEl.style.display='none';
+                            errEl.textContent = 'Network error. Please try again.';
+                            errEl.style.display='block';
+                            loaded = false;
+                        });
+                }
+
+                // Collapsed by default; generate lazily on first open (saves credits).
+                toggle.addEventListener('click', function(){
+                    var open = box.classList.toggle('open');
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if(open && !loaded){ load(); }
+                });
+            })();
+            </script>
+            {% endif %}
         </div>
-        
+
         <div class="col-md-6 ps-lg-5">
             <h1 class="fw-bold mb-2" style="font-family: 'Playfair Display', serif; color: #1a1a1a; font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.2;">
                 {{ product.name }}
             </h1>
             <h5 class="text-muted mb-4 fst-italic" style="font-family: 'Playfair Display', serif;">
-                Crafted by <strong style="color: #2e1f1a;">{{ product.artisan.name }}</strong>
+                Crafted by
+                <a href="{% url 'store:maison' %}#{{ product.artisan.slug }}" class="text-decoration-none" style="color: #2e1f1a;">
+                    <strong>{{ product.artisan.name }}</strong>
+                </a>
             </h5>
             
             <h2 class="mb-4 pb-3 border-bottom" style="color: #2e1f1a; font-weight: 600; letter-spacing: 1px; font-size: clamp(1.3rem, 3.5vw, 1.8rem);">
@@ -47,7 +210,7 @@
                 </p>
             </div>
             
-            <div class="mb-4 bg-white p-4 shadow-sm border" style="border-color: #f1ebe4 !important;">
+            <div class="mb-4 specs-strip py-4">
                 <div class="row">
                     <div class="col-6 mb-3">
                         <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">Category</small>
@@ -75,8 +238,19 @@
             </div>
 
             <div class="mb-5">
-                <h6 class="text-uppercase fw-bold text-muted mb-2" style="letter-spacing: 2px; font-size: 0.8rem;">Artisan Information</h6>
-                <p class="small" style="color: #666; line-height: 1.6;">{{ product.artisan.description }}</p>
+                <h6 class="text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 2px; font-size: 0.8rem;">The Maker</h6>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div>
+                        <div class="fw-bold" style="color: #2e1f1a; font-family: 'Playfair Display', serif;">{{ product.artisan.name }}</div>
+                        {% if product.artisan.title %}
+                        <div class="fst-italic" style="color: #8a6d45; font-size: 0.85rem;">{{ product.artisan.title }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="small mb-2" style="color: #666; line-height: 1.6;">{{ product.artisan.description }}</p>
+                <a href="{% url 'store:maison' %}#{{ product.artisan.slug }}" class="text-decoration-none text-uppercase fw-bold" style="color: #2e1f1a; font-size: 0.72rem; letter-spacing: 1.5px;">
+                    Discover the maker &rarr;
+                </a>
             </div>
 
             {% if product.is_available and product.available_stock > 0 %}
@@ -95,7 +269,25 @@
                     </div>
                     
                     {{ cart_product_form.override }}
-                    
+
+                    {% if product.is_engravable %}
+                    <details class="engraving-details mb-4">
+                        <summary>
+                            <i class="bi bi-vector-pen me-2"></i>
+                            Add Personal Engraving&nbsp;<span style="color: #9a8880; font-weight: 600;">+{{ engraving_fee }} AZN</span>
+                            <i class="bi bi-chevron-down engraving-chevron"></i>
+                        </summary>
+                        <div class="p-3 pt-2">
+                            <input type="text" name="engraving" maxlength="15"
+                                   placeholder="Your initials or name — e.g. F.K."
+                                   class="engraving-input">
+                            <small class="d-block mt-2" style="color: #9a8880; font-size: 0.72rem;">
+                                Up to 15 characters, hand-finished in our atelier. Leave empty to skip.
+                            </small>
+                        </div>
+                    </details>
+                    {% endif %}
+
                     <div class="d-flex gap-3">
                         <button type="submit" class="btn flex-grow-1 py-3 text-uppercase fw-bold shadow-none" 
                                 style="background-color: #2e1f1a; color: #fff; letter-spacing: 2px; font-size: 0.9rem; border-radius: 0; transition: background-color 0.3s;">
@@ -106,7 +298,7 @@
                             <a href="{% url 'store:toggle_favorite' product.id %}" class="btn py-3 px-4 d-flex align-items-center justify-content-center shadow-none wishlist-btn" 
                                style="border: 1px solid #2e1f1a; border-radius: 0; background-color: transparent; transition: all 0.3s;">
                                 {% if is_favorite %}
-                                    <i class="bi bi-heart-fill fs-5" style="color: #cda434;"></i>
+                                    <i class="bi bi-heart-fill fs-5" style="color: #c9a877;"></i>
                                 {% else %}
                                     <i class="bi bi-heart fs-5" style="color: #2e1f1a;"></i>
                                 {% endif %}
@@ -122,13 +314,31 @@
                 </form>
 
             {% else %}
-                <div class="sold-out-box mt-4 p-4 text-center" style="background-color: #fcfbf9; border: 1px solid #eaddcf; border-left: 4px solid #8d6e63;">
-                    <h4 style="font-family: 'Playfair Display', serif; color: #2e1f1a; margin: 0; text-transform: uppercase; letter-spacing: 3px; font-weight: bold;">
-                        Sold Out
-                    </h4>
-                    <p class="text-muted mb-0 mt-2" style="font-size: 0.95rem; font-style: italic;">
-                        This exclusive piece is currently out of stock.
+                <div class="soldout-strip mt-4 py-4 text-center">
+                    <p class="soldout-label mb-2">
+                        <span class="soldout-dot"></span>Currently Sold Out
                     </p>
+                    <p class="soldout-sub mb-4">
+                        This exclusive piece is out of stock. Each one is made in limited numbers —
+                        leave your details and we will reserve the news for you.
+                    </p>
+
+                    <!-- Notify me when back in stock -->
+                    {% if request.user.is_authenticated %}
+                        <form action="{% url 'store:stock_alert' product.id %}" method="post" class="notify-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn western-btn-primary w-100 py-3" style="letter-spacing: 2px; font-size: 0.85rem;">
+                                <i class="bi bi-bell me-2"></i>Notify Me When It Returns
+                            </button>
+                            <small class="d-block mt-3 soldout-note">
+                                We will email {{ request.user.email }} once this piece is back. No spam — one message only.
+                            </small>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'account:login' %}?next={{ request.path }}" class="btn btn-leather-outline w-100 py-3" style="letter-spacing: 2px; font-size: 0.85rem;">
+                            <i class="bi bi-bell me-2"></i>Log In to Be Notified
+                        </a>
+                    {% endif %}
                 </div>
                 
                 {% if request.user.is_authenticated %}
@@ -136,7 +346,7 @@
                         <a href="{% url 'store:toggle_favorite' product.id %}" class="btn w-100 py-3 text-uppercase fw-bold shadow-none wishlist-btn" 
                            style="border: 1px solid #2e1f1a; border-radius: 0; background-color: transparent; color: #2e1f1a; letter-spacing: 2px; font-size: 0.85rem; transition: all 0.3s;">
                             {% if is_favorite %}
-                                <i class="bi bi-heart-fill me-2" style="color: #cda434;"></i> Saved to Wishlist
+                                <i class="bi bi-heart-fill me-2" style="color: #c9a877;"></i> Saved to Wishlist
                             {% else %}
                                 <i class="bi bi-heart me-2"></i> Add to Wishlist
                             {% endif %}
@@ -154,7 +364,7 @@
     <div class="row mb-5">
         <div class="col-12 text-center">
             <h2 class="fw-bold text-uppercase" style="font-family: 'Playfair Display', serif; color: #2e1f1a; letter-spacing: 3px;">Client Testimonials</h2>
-            <div style="width: 60px; height: 2px; background-color: #cda434; margin: 15px auto;"></div>
+            <div style="width: 60px; height: 2px; background-color: #c9a877; margin: 15px auto;"></div>
             <p class="text-muted fst-italic" style="font-family: 'Playfair Display', serif;">Discover what others say about this piece</p>
         </div>
     </div>
@@ -174,7 +384,7 @@
                                 <small class="text-muted" style="font-size: 0.8rem;">{{ review.created_at|date:"F d, Y" }}</small>
                             </div>
                         </div>
-                        <div style="color: #cda434; font-size: 1rem;">
+                        <div style="color: #c9a877; font-size: 1rem;">
                             {% for i in "12345" %}
                                 {% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
                             {% endfor %}
@@ -185,7 +395,7 @@
                     </p>
                 </div>
             {% empty %}
-                <div class="text-center py-5 rounded" style="background-color: #f9f8f6; border: 1px dashed #d7ccc8;">
+                <div class="text-center py-5" style="border-top: 1px solid #e8ddd4; border-bottom: 1px solid #e8ddd4;">
                     <i class="bi bi-chat-square-quote fs-1 text-muted mb-3 d-block opacity-50"></i>
                     <p class="text-muted mb-0" style="font-family: 'Playfair Display', serif; font-size: 1.1rem;">No reviews yet. Be the first to share your experience.</p>
                 </div>
@@ -202,7 +412,7 @@
                             <div class="mb-4 text-center">
                                 <label class="form-label text-uppercase text-muted fw-bold d-block mb-2" style="font-size: 0.75rem; letter-spacing: 2px;">Your Rating</label>
                                 <div class="d-none">{{ review_form.rating }}</div>
-                                <div id="custom-stars" class="fs-3" style="color: #cda434; cursor: pointer;">
+                                <div id="custom-stars" class="fs-3" style="color: #c9a877; cursor: pointer;">
                                     <i class="bi bi-star" data-value="1"></i>
                                     <i class="bi bi-star" data-value="2"></i>
                                     <i class="bi bi-star" data-value="3"></i>
@@ -294,7 +504,7 @@
                                 <a href="{% url 'store:product_detail' related.id related.slug %}" class="text-decoration-none">
                                     <h6 class="related-card-title">{{ related.name }}</h6>
                                 </a>
-                                <p class="related-card-price">{{ related.price }} AZN</p>
+                                <p class="related-card-price">{{ related.price|floatformat:"0g" }} AZN</p>
                             </div>
                         </div>
                     </div>
@@ -303,5 +513,102 @@
         </div>
     </div>
 </div>
+
+{# ===== PRODUCT GALLERY · press-and-hold magnifier ===== #}
+{% with gallery=product.media_images %}
+{% if gallery %}
+<script>
+(function(){
+    var stage = document.getElementById('pgalleryStage');
+    if(!stage) return;
+    var mainImg = document.getElementById('pgalleryMain');
+    var thumbs  = [].slice.call(document.querySelectorAll('.pgallery-thumb'));
+    var ZOOM = 2.5;
+    var current = 0;
+
+    /* ---- pick a photo by index (thumbnails, arrows and keys all use this) ---- */
+    function selectIndex(i){
+        if(thumbs.length < 2) return;
+        current = (i + thumbs.length) % thumbs.length;   // wrap around both ends
+        var im = thumbs[current].querySelector('img');
+        if(im){ mainImg.src = im.src; mainImg.alt = im.alt || ''; }
+        thumbs.forEach(function(o, idx){ o.classList.toggle('is-active', idx === current); });
+    }
+    thumbs.forEach(function(t, idx){
+        t.addEventListener('click', function(){ selectIndex(idx); });
+    });
+
+    /* ---- prev / next arrows over the photo ---- */
+    var prevBtn = document.getElementById('pgPrev');
+    var nextBtn = document.getElementById('pgNext');
+    function navStop(e){ e.stopPropagation(); }          // don't trigger the magnifier
+    if(prevBtn){
+        prevBtn.addEventListener('pointerdown', navStop);
+        prevBtn.addEventListener('click', function(e){ e.stopPropagation(); selectIndex(current - 1); });
+    }
+    if(nextBtn){
+        nextBtn.addEventListener('pointerdown', navStop);
+        nextBtn.addEventListener('click', function(e){ e.stopPropagation(); selectIndex(current + 1); });
+    }
+
+    /* ---- arrow keys flip photos (ignored while typing in a field) ---- */
+    document.addEventListener('keydown', function(e){
+        if(thumbs.length < 2) return;
+        var el = e.target, tag = (el && el.tagName) || '';
+        if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) return;
+        if(e.key === 'ArrowLeft'){ selectIndex(current - 1); }
+        else if(e.key === 'ArrowRight'){ selectIndex(current + 1); }
+    });
+
+    /* ---- press-and-hold to magnify (no hover-zoom, no pop-up) ----
+       Mouse: press = magnify instantly. Touch: short long-press, so a quick
+       swipe still scrolls the page and only a deliberate hold zooms. */
+    var holding = false, armed = false, timer = null, sx = 0, sy = 0;
+    function moveOrigin(e){
+        var r = stage.getBoundingClientRect();
+        var x = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+        var y = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+        mainImg.style.transformOrigin = x + '% ' + y + '%';
+    }
+    function engage(e, id){
+        holding = true;
+        stage.classList.add('is-holding');
+        moveOrigin(e);
+        mainImg.style.transform = 'scale(' + ZOOM + ')';
+        if(id != null){ try { stage.setPointerCapture(id); } catch(_){} }
+    }
+    function disarm(){ armed = false; if(timer){ clearTimeout(timer); timer = null; } }
+    function release(){
+        disarm();
+        if(!holding) return;
+        holding = false;
+        stage.classList.remove('is-holding');
+        mainImg.style.transform = '';
+    }
+    stage.addEventListener('pointerdown', function(e){
+        sx = e.clientX; sy = e.clientY;
+        if(e.pointerType === 'mouse'){
+            e.preventDefault();                 // no native image-drag / selection
+            engage(e, e.pointerId);
+        } else {
+            armed = true;                       // touch/pen: wait for a real hold
+            var ev = e;
+            timer = setTimeout(function(){ timer = null; if(armed){ engage(ev, ev.pointerId); } }, 170);
+        }
+    });
+    stage.addEventListener('pointermove', function(e){
+        if(holding){ moveOrigin(e); return; }
+        if(armed && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) disarm();
+    });
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    stage.addEventListener('pointerleave', release);
+    window.addEventListener('pointerup', release);   // safety: release anywhere
+    /* block page scroll only while actively magnifying on touch */
+    stage.addEventListener('touchmove', function(e){ if(holding) e.preventDefault(); }, { passive:false });
+})();
+</script>
+{% endif %}
+{% endwith %}
 
 {% endblock %}

@@ -18,10 +18,15 @@
                                 <h5 class="fw-bold mb-1" style="color: #3e2723;">Order #{{ order.id }}</h5>
                                 <span class="text-muted small">Placed on {{ order.created|date:"d M Y, H:i" }}</span>
                             </div>
-                            <div class="mt-2 mt-md-0 d-flex align-items-center gap-3">
+                            <div class="mt-2 mt-md-0 d-flex align-items-center gap-3 flex-wrap">
                                 <span class="fw-bold text-dark">{{ order.get_total_with_delivery|floatformat:"-2g" }} AZN</span>
                                 {% if order.paid %}
                                     <span class="status-badge badge-paid"><i class="bi bi-shield-check me-1"></i> Paid</span>
+                                    <a href="{% url 'orders:order_certificate' order.id %}"
+                                       class="text-decoration-none fw-bold"
+                                       style="font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: #8d6e63;">
+                                        <i class="bi bi-patch-check me-1"></i>Certificate
+                                    </a>
                                 {% else %}
                                     <span class="status-badge badge-unpaid"><i class="bi bi-credit-card me-1"></i> Awaiting Payment</span>
                                 {% endif %}
@@ -34,8 +39,9 @@
                                 {% for item in order.items.all %}
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="text-dark" style="font-size: 0.95rem;">
-                                            {{ item.product.name }} 
+                                            {{ item.product.name }}
                                             <span class="text-muted small">x{{ item.quantity }} (Size: {{ item.size }})</span>
+                                            {% if item.engraving %}<span class="d-block small" style="color: #8d6e63;"><i class="bi bi-vector-pen me-1"></i>Engraved: "{{ item.engraving }}"</span>{% endif %}
                                         </span>
                                         <span class="text-muted small">{{ item.get_cost }} AZN</span>
                                     </div>
@@ -52,25 +58,35 @@
 
                             <div class="col-md-6 d-flex flex-column justify-content-between ps-md-4">
                                 <div>
+                                    {% if order.status != 'delivered' %}
                                     <p class="small text-uppercase fw-bold text-muted mb-2">Estimated Delivery</p>
                                     <h6 class="fw-bold mb-3" style="color: #906456;">
                                         {{ order.estimated_delivery|date:"d F Y" }} (Express Courier)
                                     </h6>
+                                    {% endif %}
+                                    {% if order.tracking_number %}
+                                    <p class="small text-uppercase fw-bold text-muted mb-1">Tracking Number</p>
+                                    <p class="fw-bold mb-3" style="color: #2e1f1a; font-family: monospace; letter-spacing: 1px;">
+                                        <i class="bi bi-upc-scan me-1"></i>{{ order.tracking_number }}
+                                    </p>
+                                    {% endif %}
                                 </div>
 
                                 <div>
-                                    <p class="small text-uppercase fw-bold text-muted mb-1">Shipment Status</p>
+                                    <p class="small text-uppercase fw-bold text-muted mb-1">
+                                        Status: <span style="color: #2e1f1a;">{{ order.get_status_display }}</span>
+                                    </p>
                                     <div class="tracking-line">
                                         <div class="tracking-progress" id="progress-{{ order.id }}"
                                             data-stage="{{ order.ship_stage|default:0 }}"></div>
 
                                         <div class="step {% if order.ship_stage >= 1 %}active{% endif %}">
                                             <div class="dot"><i class="bi bi-wallet2"></i></div>
-                                            <span>Placed</span>
+                                            <span>Confirmed</span>
                                         </div>
                                         <div class="step {% if order.ship_stage >= 2 %}active{% endif %}">
-                                            <div class="dot"><i class="bi bi-box-seam"></i></div>
-                                            <span>Processing</span>
+                                            <div class="dot"><i class="bi bi-hammer"></i></div>
+                                            <span>Atelier</span>
                                         </div>
                                         <div class="step {% if order.ship_stage >= 3 %}active{% endif %}">
                                             <div class="dot"><i class="bi bi-truck"></i></div>
@@ -81,8 +97,6 @@
                                             <span>Delivered</span>
                                         </div>
                                     </div>
-                                        
-
                                 </div>
                                 
                             </div>

@@ -7,10 +7,10 @@
 /* ── WISHLIST BTN ── */
 .wishlist-btn:hover {
     background-color: #f9f8f6 !important;
-    border-color: #cda434 !important;
-    color: #cda434 !important;
+    border-color: #c9a877 !important;
+    color: #c9a877 !important;
 }
-.wishlist-btn:hover i { color: #cda434 !important; }
+.wishlist-btn:hover i { color: #c9a877 !important; }
 
 /* ── REVIEWS ── */
 .review-input-wrapper textarea {
