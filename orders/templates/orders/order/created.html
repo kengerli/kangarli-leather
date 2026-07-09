@@ -1,25 +1,27 @@
 {% extends "store/base.html" %}
+{% load i18n %}
 
 {% block title %}
-    Order Completed - Kangarli Leather
+    {% trans "Order Completed" %} - Kangarli Leather
 {% endblock %}
 
 {% block content %}
-<div class="row mt-5 justify-content-center">
-    <div class="col-md-8 text-center">
-        <div class="card shadow border-0 p-5">
-            <h1 class="display-4 fw-bold text-success mb-3">Thank You!</h1>
-            <p class="lead">Your order has been successfully completed.</p>
-            
-            <div class="mt-4 mb-4 p-3 rounded" style="background-color: #f8f9fa;">
-                <p class="mb-1">Your order number is:</p>
-                <h3 class="fw-bold text-dark">#{{ order.id }}</h3>
+<div class="row mt-5 justify-content-center" data-reveal>
+    <div class="col-md-8 col-lg-6 text-center">
+        <div class="p-5" style="background: var(--cream); border: 1px solid var(--hairline);">
+            <span class="eyebrow mb-3">{% trans "Order received" %}</span>
+            <h1 style="font-family: 'Playfair Display', serif; font-weight: 500; color: var(--ink); font-size: clamp(2rem, 5vw, 3rem);" class="mb-3">{% trans "Thank you." %}</h1>
+            <p style="color: var(--taupe); line-height: 1.8;">{% trans "Your order has been successfully completed." %}</p>
+
+            <div class="mt-4 mb-4 py-4" style="border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);">
+                <span class="eyebrow mb-2">{% trans "Your order number" %}</span>
+                <h3 style="font-family: 'Playfair Display', serif; color: var(--ink); margin: 0;">#{{ order.id }}</h3>
             </div>
-            
-            <p class="text-muted">We will contact you shortly with delivery details.</p>
-            
-            <a href="{% url 'store:product_list' %}" class="btn btn-outline-dark mt-4 px-4 py-2">
-                Continue Shopping
+
+            <p class="text-muted" style="font-size: 0.9rem;">{% trans "We will contact you shortly with delivery details." %}</p>
+
+            <a href="{% url 'store:product_list' %}" class="btn-editorial-ghost mt-4 px-5">
+                {% trans "Continue Shopping" %}
             </a>
         </div>
     </div>

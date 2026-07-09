@@ -1,0 +1,69 @@
+{% load i18n %}
+{# Size guide modal — content driven by the product's resolved size type. #}
+{# The size table always mirrors product.size_choices, so it can never drift #}
+{# from the sizes that are actually purchasable (variant rows). #}
+<div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content size-guide">
+            <div class="modal-header size-guide-head">
+                <div>
+                    <span class="eyebrow mb-1">{% trans "Size guide" %}</span>
+                    <h5 class="size-guide-title" id="sizeGuideTitle">{{ product.category.name }}</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+            </div>
+            <div class="modal-body size-guide-body">
+
+                {% with size_type=product.resolved_size_type %}
+                    {% if size_type == 'belt' %}
+                        <p class="size-guide-text">
+                            {% trans "Belt sizes are measured in centimetres from the base of the buckle to the middle hole. The simplest way to find yours: measure a belt you already wear well, or add 15 cm to your trouser waist size." %}
+                        </p>
+                    {% elif size_type == 'shoes' %}
+                        <p class="size-guide-text">
+                            {% trans "We use EU sizing. Stand on a sheet of paper, mark your heel and longest toe, and measure the distance. Leather softens and moulds with wear — if you are between sizes, take the smaller one." %}
+                        </p>
+                    {% elif size_type == 'hat' %}
+                        <p class="size-guide-text">
+                            {% trans "Hat sizes are your head circumference in centimetres. Wrap a soft tape measure around your head just above the ears and eyebrows, where the hat will sit." %}
+                        </p>
+                    {% elif size_type == 'jacket' or size_type == 'clothing' %}
+                        <p class="size-guide-text">
+                            {% trans "Our jackets follow European tailoring sizes. Measure your chest at its widest point and compare with the table below. Leather jackets should fit close — they relax and shape to you within weeks." %}
+                        </p>
+                    {% elif size_type == 'ring' %}
+                        <p class="size-guide-text">
+                            {% trans "Ring sizes correspond to the inner diameter in millimetres. Measure an existing ring, or wrap a strip of paper around your finger and measure the length in millimetres." %}
+                        </p>
+                    {% endif %}
+
+                    <table class="size-guide-table">
+                        <thead>
+                            <tr>
+                                <th>{% trans "Size" %}</th>
+                                <th>
+                                    {% if size_type == 'belt' or size_type == 'hat' %}{% trans "Measurement" %}
+                                    {% elif size_type == 'jacket' or size_type == 'clothing' %}{% trans "European size" %}
+                                    {% else %}{% trans "Label" %}{% endif %}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for value, label in product.size_choices %}
+                                <tr>
+                                    <td>{{ value }}</td>
+                                    <td>{{ label }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endwith %}
+
+                <p class="size-guide-note">
+                    {% trans "Unsure between two sizes? Write to us — the atelier will advise before you order." %}
+                    <a href="{% url 'store:contact' %}" class="link-underline" style="font-size: 0.68rem;">{% trans "Contact us" %}</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

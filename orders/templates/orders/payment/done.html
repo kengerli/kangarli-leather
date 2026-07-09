@@ -1,17 +1,21 @@
 {% extends "store/base.html" %}
+{% load i18n %}
 
-{% block title %}Payment Successful - Kangarli Leather{% endblock %}
+{% block title %}{% trans "Payment Successful" %} - Kangarli Leather{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center mt-5 text-center">
-    <div class="col-md-8">
-        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
-        <h2 class="fw-bold mt-4 mb-3" style="font-family: 'Playfair Display', serif;">Payment Successful!</h2>
-        <p class="lead text-muted mb-5">Thank you for your purchase. Your order has been marked as paid and is now being processed.</p>
-        
-        <div class="d-flex justify-content-center gap-3">
-            <a href="{% url 'orders:user_orders' %}" class="btn btn-dark px-4">View My Orders</a>
-            <a href="{% url 'store:product_list' %}" class="btn btn-outline-dark px-4">Continue Shopping</a>
+<div class="row justify-content-center mt-5 text-center" data-reveal>
+    <div class="col-md-8 col-lg-6">
+        <div class="p-5" style="background: var(--cream); border: 1px solid var(--hairline);">
+            <i class="bi bi-check-circle" style="font-size: 3.5rem; color: #b08c3e;"></i>
+            <span class="eyebrow mt-4 mb-2">{% trans "Payment received" %}</span>
+            <h2 class="mb-3" style="font-family: 'Playfair Display', serif; font-weight: 500; color: var(--ink); font-size: clamp(1.8rem, 4vw, 2.6rem);">{% trans "Payment Successful" %}</h2>
+            <p class="mb-5" style="color: var(--taupe); line-height: 1.8;">{% trans "Thank you for your purchase. Your order has been marked as paid and is now being processed." %}</p>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                <a href="{% url 'orders:user_orders' %}" class="btn-editorial px-4">{% trans "View My Orders" %}</a>
+                <a href="{% url 'store:product_list' %}" class="btn-editorial-ghost px-4">{% trans "Continue Shopping" %}</a>
+            </div>
         </div>
     </div>
 </div>

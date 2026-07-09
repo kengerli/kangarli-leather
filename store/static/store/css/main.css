@@ -3227,3 +3227,156 @@ html { scroll-behavior: smooth; }
         transition: none !important;
     }
 }
+
+/* ── PRODUCT DETAIL: editorial info column ── */
+.pd-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+    font-weight: 500;
+    line-height: 1.12;
+    color: var(--ink);
+    margin: 6px 0 10px;
+}
+.pd-artisan {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--taupe);
+    margin-bottom: 26px;
+}
+.pd-artisan a {
+    color: var(--leather);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+    transition: color 0.2s;
+}
+.pd-artisan a:hover { color: var(--ink); }
+.pd-price {
+    font-family: var(--font-ui);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: var(--ink);
+    padding-bottom: 20px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+}
+.pd-description {
+    color: var(--saddle);
+    line-height: 1.9;
+    font-size: 0.95rem;
+}
+
+/* ── SIZE GUIDE: modal + trigger link ── */
+.size-guide-link {
+    background: none;
+    border: none;
+    padding: 0 0 2px;
+    font-family: var(--font-ui);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--taupe);
+    border-bottom: 1px solid var(--gold);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.size-guide-link:hover { color: var(--ink); }
+.size-guide {
+    border: 1px solid var(--hairline);
+    border-radius: 0;
+    background: var(--cream);
+}
+.size-guide-head {
+    border-bottom: 1px solid var(--hairline);
+    padding: 22px 26px 16px;
+    align-items: flex-start;
+}
+.size-guide-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.4rem;
+    color: var(--ink);
+    margin: 0;
+}
+.size-guide-body { padding: 22px 26px 26px; }
+.size-guide-text {
+    font-size: 0.87rem;
+    line-height: 1.8;
+    color: var(--taupe);
+    margin-bottom: 20px;
+}
+.size-guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+.size-guide-table th {
+    font-family: var(--font-ui);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--stone);
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--ink);
+}
+.size-guide-table td {
+    font-size: 0.88rem;
+    color: var(--espresso);
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--hairline);
+}
+.size-guide-note {
+    font-size: 0.78rem;
+    color: var(--stone);
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* ── LEGACY THEME BRIDGE ──
+   cart/orders/checkout still use the western-* classes; point them
+   at the editorial system so those pages inherit the new look. */
+.western-bg { background-color: transparent; }
+.western-title { color: var(--ink); }
+.western-text { color: var(--taupe); }
+.western-border { border-color: var(--hairline) !important; }
+.western-card {
+    background-color: var(--cream);
+    border: 1px solid var(--hairline);
+    border-radius: 0;
+    box-shadow: none;
+}
+.western-btn-primary,
+.btn-checkout,
+.btn-pay,
+.btn-auth,
+.settings-btn,
+.contact-btn,
+.acc-empty-btn,
+.care-cta-btn,
+.about-cta-btn {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+.western-btn-outline {
+    background-color: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    transition: var(--transition);
+}
+.western-btn-outline:hover {
+    background-color: var(--ink);
+    color: var(--cream);
+}

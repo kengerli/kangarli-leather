@@ -7,17 +7,20 @@
 
 {% block content %}
 
-<div class="western-bg py-5" style="min-height: 80vh;">
+<div class="py-4" style="min-height: 80vh;">
     <div class="container">
-        <h1 class="mb-5 fw-bold text-uppercase western-title" style="letter-spacing: 2px;">{% trans "Your Saddlebag" %}</h1>
+        <header class="page-head" data-reveal>
+            <span class="eyebrow">{% trans "The Cart" %}</span>
+            <h1 class="page-head-title">{% trans "Your Saddlebag" %}</h1>
+            {% if cart|length > 0 %}
+            <p class="page-head-meta">{% blocktrans count counter=cart|length %}{{ counter }} piece{% plural %}{{ counter }} pieces{% endblocktrans %}</p>
+            {% endif %}
+            <div class="page-head-rule"></div>
+        </header>
 
         <div class="row g-4 g-lg-5">
             <div class="col-lg-8">
                 {% if cart|length > 0 %}
-                    <div class="border-top border-bottom western-border py-2 mb-4">
-                        <p class="western-text mb-0">{{ cart|length }} {% trans "Premium Item(s)" %}</p>
-                    </div>
-
                     {% for item in cart_items %}
                         {% with product=item.product %}
                         <div class="row align-items-center mb-4 pb-4 border-bottom western-border">
@@ -34,7 +37,7 @@
                             
                             <div class="col-8 col-md-4 mb-3 mb-md-0">
                                 <h5 class="mb-1 fw-bold western-title">{{ product.name }}</h5>
-                                <p class="western-text small mb-1">by {{ product.artisan.name }}</p>
+                                <p class="western-text small mb-1">{% blocktrans with artisan=product.artisan.name %}by {{ artisan }}{% endblocktrans %}</p>
                                 {% if item.engraving %}
                                     <p class="small mb-1" style="color: #8d6e63;">
                                         <i class="bi bi-vector-pen me-1"></i><em>"{{ item.engraving }}"</em>
@@ -89,7 +92,7 @@
                     {% endfor %}
                     
                     <div class="mt-4">
-                        <a href="{% url 'store:product_list' %}" class="text-decoration-none fw-bold western-title">
+                        <a href="{% url 'store:product_list' %}" class="link-underline">
                             <i class="bi bi-arrow-left me-2"></i>{% trans "Back to Collection" %}
                         </a>
                     </div>

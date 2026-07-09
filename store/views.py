@@ -26,6 +26,27 @@ import re
 
 # ==================== STORE VIEWS ====================
 
+RECENTLY_VIEWED_KEY = 'recently_viewed'
+RECENTLY_VIEWED_MAX = 8
+
+
+def _push_recently_viewed(session, product_id):
+    """Remember a product view in the session, newest first, capped."""
+    ids = [pid for pid in session.get(RECENTLY_VIEWED_KEY, []) if pid != product_id]
+    ids.insert(0, product_id)
+    session[RECENTLY_VIEWED_KEY] = ids[:RECENTLY_VIEWED_MAX]
+
+
+def _recently_viewed_products(session, exclude_id=None, limit=4):
+    """Products from the session history, in visit order, most recent first."""
+    ids = [pid for pid in session.get(RECENTLY_VIEWED_KEY, []) if pid != exclude_id][:limit]
+    if not ids:
+        return []
+    products = Product.objects.filter(id__in=ids, is_available=True).select_related('artisan')
+    by_id = {p.id: p for p in products}
+    return [by_id[pid] for pid in ids if pid in by_id]
+
+
 def product_list(request, category_slug=None):
     """Display list of products with filtering, searching, and sorting"""
     category = None
@@ -152,6 +173,11 @@ def product_detail(request, id, slug):
             product=product
         ).exists()
 
+    # Recently viewed: read the strip first (excluding this product),
+    # then record the current visit for the next page.
+    recently_viewed = _recently_viewed_products(request.session, exclude_id=product.id)
+    _push_recently_viewed(request.session, product.id)
+
     return render(request, 'store/product/detail.html', {
         'product': product,
         'cart_product_form': cart_product_form,
@@ -160,6 +186,7 @@ def product_detail(request, id, slug):
         'has_bought': has_bought,
         'is_favorite': is_favorite,
         'engraving_fee': settings.ENGRAVING_FEE,
+        'recently_viewed': recently_viewed,
     })
 
 

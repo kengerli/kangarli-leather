@@ -25,7 +25,7 @@
 
                         {% if form.errors %}
                             <div class="premium-error-box p-3 mb-4">
-                                Please correct the errors below:
+                                {% trans "Please correct the errors below:" %}
                                 <ul class="mb-0 mt-2" style="font-size: 0.85rem;">
                                     {% for field in form %}
                                         {% for error in field.errors %}
@@ -71,7 +71,7 @@
                                 <option>Khankendi</option>
                                 <option>Other</option>
                             </select>
-                            <p class="field-error" id="cityError">Please select your city.</p>
+                            <p class="field-error" id="cityError">{% trans "Please select your city." %}</p>
                         </div>
 
                         <div class="mb-4 position-relative">
@@ -79,12 +79,12 @@
                             <input type="text"
                                    name="address"
                                    id="addressInput"
-                                   placeholder="Start typing your street address..."
+                                   placeholder="{% trans 'Start typing your street address...' %}"
                                    autocomplete="off"
                                    required
                                    minlength="10">
                             <div id="addressSuggestions"></div>
-                            <p class="field-error" id="addressError">Please enter a valid delivery address (min 10 characters).</p>
+                            <p class="field-error" id="addressError">{% trans "Please enter a valid delivery address (min 10 characters)." %}</p>
                         </div>
 
                         <button type="submit" class="btn btn-checkout w-100 py-3 mt-2" id="checkoutBtn">
@@ -110,7 +110,7 @@
                                 <div class="pe-3">
                                     <p class="mb-1" style="color: #1a0f0c; font-size: 0.88rem; line-height: 1.4; font-family: 'Playfair Display', serif;">{{ item.product.name }}</p>
                                     <p class="mb-0 text-uppercase" style="font-size: 0.65rem; letter-spacing: 1.5px; color: #9a8880;">
-                                        Qty: {{ item.quantity }}
+                                        {% trans "Qty:" %} {{ item.quantity }}
                                         {% if item.size and item.size != 'Standard' %} · {{ item.size }}{% endif %}
                                         {% if item.engraving %} · <span style="color: #c9a877;">"{{ item.engraving }}"</span>{% endif %}
                                     </p>
@@ -157,7 +157,7 @@
 
                     <div class="text-center mt-4">
                         <p style="font-size: 0.65rem; color: #9a8880; text-transform: uppercase; letter-spacing: 1.5px; margin: 0;">
-                            <i class="bi bi-shield-check me-1" style="color: #2e7d32;"></i>SSL Secured Checkout
+                            <i class="bi bi-shield-check me-1" style="color: #2e7d32;"></i>{% trans "SSL Secured Checkout" %}
                         </p>
                     </div>
                 </div>
