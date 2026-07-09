@@ -18,7 +18,7 @@
 <body>
 
 <!-- HEADER -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top site-header" id="mainNavbar">
+<nav class="navbar navbar-expand-lg navbar-light sticky-top site-header" id="mainNavbar">
     <div class="container">
 
         <!-- Brand -->
@@ -336,17 +336,36 @@
                 return new bootstrap.Dropdown(el)
             });
         });
+
+        // 4. Scroll reveal — each [data-reveal] fades in once when it enters the viewport
+        document.addEventListener('DOMContentLoaded', function () {
+            const revealables = document.querySelectorAll('[data-reveal]');
+            if (!revealables.length) return;
+            if (!('IntersectionObserver' in window)) {
+                revealables.forEach(el => el.classList.add('is-revealed'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-revealed');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+            revealables.forEach(el => observer.observe(el));
+        });
     </script>
     {% if messages %}
         <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1055;">
             {% for message in messages %}
-                <div class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" style="background-color: #2e1f1a; color: #fcfbf9; border-radius: 0;">
+                <div class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
                     <div class="d-flex">
-                        <div class="toast-body d-flex align-items-center" style="font-family: 'Playfair Display', serif; letter-spacing: 1px; font-size: 1rem;">
-                            <i class="bi bi-check2-circle fs-4 me-3" style="color: #cda434;"></i> 
+                        <div class="toast-body d-flex align-items-center" style="font-family: 'Playfair Display', serif; letter-spacing: 0.5px; font-size: 0.95rem;">
+                            <i class="bi bi-check2-circle fs-5 me-3" style="color: #b08c3e;"></i>
                             {{ message }}
                         </div>
-                        <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                        <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
                     </div>
                 </div>
             {% endfor %}

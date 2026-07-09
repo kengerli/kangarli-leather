@@ -30,7 +30,11 @@ def product_list(request, category_slug=None):
     """Display list of products with filtering, searching, and sorting"""
     category = None
     categories = Category.objects.all()
-    products = Product.objects.select_related('category', 'artisan').filter(is_available=True)
+    products = (
+        Product.objects.select_related('category', 'artisan')
+        .prefetch_related('variants', 'gallery')
+        .filter(is_available=True)
+    )
     search_query = None
 
     if category_slug:

@@ -143,6 +143,16 @@ class Product(models.Model):
             return variants.get(size, 0)
         return self.stock
 
+    @property
+    def is_sold_out(self):
+        """True when nothing is sellable in any size. Iterates variants via
+        .all() so a prefetch_related('variants') queryset pays no extra query.
+        """
+        variants = self.variants.all()
+        if variants:
+            return sum(v.stock for v in variants) <= 0
+        return self.stock <= 0
+
     def resolved_size_type(self):
         """The effective size type: explicit choice, or inferred from category."""
         if self.size_type and self.size_type != 'auto':
