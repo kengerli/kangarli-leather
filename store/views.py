@@ -465,6 +465,9 @@ def ai_stylist_api(request):
                 'artisan': p.artisan.name,
                 'image': p.image.url if p.image else None,
                 'url': f"/product/{p.id}/{p.slug}/",
+                # 'standard' products can be added to the bag straight from a
+                # chat card; sized ones link to the page to pick a size.
+                'size_type': p.resolved_size_type(),
             }
 
         product_catalog = "\n".join(catalog_items)

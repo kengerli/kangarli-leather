@@ -3383,3 +3383,124 @@ html { scroll-behavior: smooth; }
     background-color: var(--ink);
     color: var(--cream);
 }
+
+/* ── FIKO CHAT: editorial product cards + states ── */
+.chat-product-card {
+    width: 168px;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    border: 1px solid var(--hairline);
+}
+.chat-product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(22, 16, 12, 0.08);
+}
+.chat-product-card .card-img-link {
+    display: block;
+    background: var(--bone);
+    overflow: hidden;
+}
+.chat-product-card img {
+    width: 100%;
+    height: 128px;
+    object-fit: contain;
+    background: transparent;
+    mix-blend-mode: darken;
+    padding: 8px;
+    transition: transform 0.6s var(--ease-out);
+}
+.chat-product-card:hover img { transform: scale(1.05); }
+.chat-product-card .card-noimg {
+    width: 100%; height: 128px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--stone);
+    font-size: 1.4rem;
+}
+.chat-product-card .card-info { padding: 10px 12px 8px; flex: 1; }
+.chat-product-card .card-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.8rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.35;
+    margin-bottom: 4px;
+    text-decoration: none;
+}
+.chat-product-card .card-name:hover { color: var(--saddle); }
+.chat-product-card .card-artisan {
+    font-family: var(--font-ui);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 6px;
+}
+.chat-product-card .card-price {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--espresso);
+    font-family: var(--font-ui);
+}
+.chat-product-card .card-actions {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--hairline);
+}
+.chat-product-card .card-add-form { flex: 1; display: flex; margin: 0; }
+.chat-product-card .card-btn {
+    flex: 1;
+    display: block;
+    text-align: center;
+    padding: 8px 6px;
+    background: var(--ink);
+    border: none;
+    color: var(--cream);
+    font-family: var(--font-ui);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.chat-product-card .card-btn:hover { background: var(--saddle); color: var(--cream); }
+.chat-product-card .card-heart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    color: var(--taupe);
+    text-decoration: none;
+    border-left: 1px solid var(--hairline);
+    transition: color 0.2s;
+}
+.chat-product-card .card-heart:hover { color: var(--gold); }
+
+.chat-error {
+    color: #8a4a40;
+    font-size: 0.86rem;
+}
+.chat-reset {
+    background: none;
+    border: none;
+    padding: 0 0 1px;
+    font-family: var(--font-ui);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--taupe);
+    border-bottom: 1px solid var(--gold);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.chat-reset:hover { color: var(--ink); }
+#inputArea { background: rgba(250, 249, 246, 0.95); }
