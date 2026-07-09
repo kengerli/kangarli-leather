@@ -127,6 +127,22 @@ def product_list(request, category_slug=None):
     })
 
 
+@login_required
+def wishlist(request):
+    """Standalone wishlist page: the user's favorites as full product cards."""
+    products = (
+        Product.objects.filter(favorited_by__user=request.user, is_available=True)
+        .select_related('category', 'artisan')
+        .prefetch_related('variants', 'gallery')
+        .order_by('-favorited_by__created_at')
+    )
+    products = list(products)
+    return render(request, 'store/wishlist.html', {
+        'products': products,
+        'favorite_product_ids': [p.id for p in products],
+    })
+
+
 def product_detail(request, id, slug):
     """Display product detail page — ЕДИНСТВЕННАЯ версия этой функции"""
     product = get_object_or_404(

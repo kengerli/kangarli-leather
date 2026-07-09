@@ -1,6 +1,7 @@
 {% extends "store/base.html" %}
+{% load i18n %}
 
-{% block title %}Join the Heritage - Kangarli Leather{% endblock %}
+{% block title %}{% trans "Join the Heritage" %} - Kangarli Leather{% endblock %}
 
 {% block content %}
 
@@ -11,9 +12,9 @@
                 <div class="auth-card p-4 p-md-5">
                     
                     <div class="text-center mb-5">
-                        <h2 class="auth-header text-uppercase fw-bold mb-3">Create Account</h2>
-                        <div style="width: 40px; height: 2px; background-color: #c9a877; margin: 0 auto 15px;"></div>
-                        <p class="text-muted small fst-italic" style="font-family: 'Playfair Display', serif;">Join the Kangarli Leather heritage</p>
+                        <h2 class="auth-header text-uppercase fw-bold mb-3">{% trans "Create Account" %}</h2>
+                        <div style="width: 40px; height: 2px; background-color: #b08c3e; margin: 0 auto 15px;"></div>
+                        <p class="text-muted small fst-italic" style="font-family: 'Playfair Display', serif;">{% trans "Join the Kangarli Leather heritage" %}</p>
                     </div>
 
                     <div class="premium-form">
@@ -22,7 +23,7 @@
                             
                             {% if user_form.errors %}
                                 <div class="alert rounded-0 mb-4 p-3 premium-error-box text-center">
-                                    <i class="bi bi-exclamation-diamond me-2"></i> Please correct the details below.
+                                    <i class="bi bi-exclamation-diamond me-2"></i> {% trans "Please correct the details below." %}
                                 </div>
                             {% endif %}
 
@@ -37,7 +38,7 @@
 
                                     {% if field.help_text %}
                                         {% if field.name == 'username' %}
-                                            <span class="helptext">Letters and numbers only (max 25 characters).</span>
+                                            <span class="helptext">{% trans "Letters and numbers only (max 25 characters)." %}</span>
                                         {% else %}
                                             <span class="helptext">{{ field.help_text|safe }}</span>
                                         {% endif %}
@@ -46,15 +47,15 @@
                             {% endfor %}
 
                             <button type="submit" class="btn btn-auth w-100 py-3 mt-2 mb-4 shadow-none">
-                                Register
+                                {% trans "Register" %}
                             </button>
                         </form>
                     </div>
 
                     <div class="text-center mt-2 border-top pt-4" style="border-color: #f1ebe4 !important;">
                         <p class="text-muted small mb-0">
-                            Already a member? 
-                            <a href="{% url 'account:login' %}" class="auth-link fw-bold text-uppercase ms-1" style="font-size: 0.75rem; letter-spacing: 1px;">Log In</a>
+                            {% trans "Already a member?" %} 
+                            <a href="{% url 'account:login' %}" class="auth-link fw-bold text-uppercase ms-1" style="font-size: 0.75rem; letter-spacing: 1px;">{% trans "Log In" %}</a>
                         </p>
                     </div>
 

@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/search/', views.search_autocomplete, name='search_api'),
     path('api/newsletter/subscribe/', views.newsletter_subscribe, name='newsletter_api'),
     path('favorite/<int:product_id>/', views.toggle_favorite, name='toggle_favorite'),
+    path('wishlist/', views.wishlist, name='wishlist'),
     path('stock-alert/<int:product_id>/', views.stock_alert_subscribe, name='stock_alert'),
 
     # ===== CATEGORIES (LAST) =====
