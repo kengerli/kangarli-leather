@@ -213,6 +213,9 @@ ENGRAVING_FEE = int(os.getenv('ENGRAVING_FEE', '25'))
 # Virtual try-on engine: 'mock' (demo composite, no signup), 'replicate', 'fashn'.
 TRYON_BACKEND = os.getenv('TRYON_BACKEND', 'mock')
 TRYON_API_KEY = os.getenv('TRYON_API_KEY', '')
+# FASHN garment category (tops | bottoms | one-pieces); jackets count as tops.
+TRYON_CATEGORY = os.getenv('TRYON_CATEGORY', 'tops')
+TRYON_FASHN_RESTORE_BG = os.getenv('TRYON_FASHN_RESTORE_BG', '') in ('1', 'true', 'yes')
 
 # Key for storing the cart in the user session
 CART_SESSION_ID = 'cart'

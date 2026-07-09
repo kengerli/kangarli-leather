@@ -4,14 +4,19 @@ The "on-model" preview is **cached per (product, mannequin)** — generated once
 then served to every visitor. So a paid engine costs ~one generation per product,
 not per view. The engine is pluggable via `TRYON_BACKEND`.
 
-## 1. Replace the placeholder mannequins (REQUIRED for good results)
-The shipped `store/static/store/tryon/mannequins/mannequin_{fair,olive,deep}.png`
-are flat placeholder silhouettes. FASHN dresses a **real model photo**, so the
-output is only as good as these images. Replace each file (keep the same names)
-with a real, front-facing, full/upper-body model photo on a plain background.
-- Same pose / framing / lighting across the three — only skin tone differs.
+## 1. Replace the placeholder mannequin (REQUIRED for good results)
+The shipped `store/static/store/tryon/mannequins/mannequin_studio.png` is a flat
+placeholder silhouette. FASHN dresses a **real model photo**, so the output is
+only as good as this image. Replace the file (keep the same name) with a real,
+front-facing, full/upper-body model photo on a plain background.
 - A real neutral face, or cropped at the upper chest/neck. Avoid the black mask.
 - Different photo sizes are FINE — FASHN auto-detects the body/pose.
+
+To offer several skin tones, add entries to `MANNEQUINS` in `store/tryon.py`
+(e.g. `{'key': 'fair', ...}, {'key': 'olive', ...}, {'key': 'deep', ...}`) and
+drop a matching `mannequin_<key>.png` beside the studio one — same pose /
+framing / lighting across all of them, only skin tone differs. No other code
+changes are needed.
 
 ## 2. Get an API key
 - **FASHN** (recommended, commercial license): https://fashn.ai → API → key.

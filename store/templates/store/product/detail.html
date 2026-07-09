@@ -95,22 +95,25 @@
             <div class="tryon-box mt-4" data-url="{% url 'store:mannequin_tryon' product.id %}">
                 <button type="button" class="tryon-toggle" aria-expanded="false">
                     <span class="tryon-toggle-label">
-                        <i class="bi bi-stars"></i>Virtual Try-On
-                        <span class="tryon-tag">Preview</span>
+                        <i class="bi bi-stars"></i>{% trans "Virtual Try-On" %}
+                        <span class="tryon-tag">{% trans "Preview" %}</span>
                     </span>
                     <i class="bi bi-chevron-down tryon-chevron"></i>
                 </button>
                 <div class="tryon-panel">
                     <div class="tryon-panel-inner">
-                        <p class="tryon-sub">See this piece styled on our studio model.</p>
+                        <p class="tryon-sub">{% trans "See this piece styled on our studio model." %}</p>
                         <div class="tryon-status" style="display:none;">
-                            <span class="spinner-border spinner-border-sm me-2"></span>Styling the look…
+                            <span class="spinner-border spinner-border-sm me-2"></span>{% trans "Styling the look…" %}
                         </div>
                         <div class="tryon-result" style="display:none;">
-                            <img class="tryon-img" src="" alt="On-model preview">
+                            <img class="tryon-img" src="" alt="{% trans 'On-model preview' %}">
                         </div>
                         <div class="tryon-error" style="display:none;"></div>
-                        <p class="tryon-fine">AI Silhouette Preview (BETA). Try-on with your own photo coming soon for members.</p>
+                        <p class="tryon-mock-note" style="display:none;">
+                            <i class="bi bi-info-circle me-1"></i>{% trans "Concept sketch, composited in-house. Photorealistic AI try-on arrives once the studio connects the engine." %}
+                        </p>
+                        <p class="tryon-fine">{% trans "Try-on with your own photo coming soon for members." %}</p>
                     </div>
                 </div>
             </div>
@@ -136,6 +139,9 @@
                 .tryon-result{ text-align:center; }
                 .tryon-img{ max-width:100%; max-height:560px; border:1px solid var(--bone); background:#fff; }
                 .tryon-error{ font-size:.78rem; color:#b03a2e; }
+                .tryon-mock-note{ font-size:.72rem; color:var(--taupe); background:var(--parchment);
+                    border-left:2px solid var(--gold); padding:.6rem .8rem; margin:.75rem 0 0;
+                    line-height:1.6; text-align:left; }
                 .tryon-fine{ font-size:.68rem; color:var(--stone); margin:.75rem 0 0; }
             </style>
 
@@ -149,12 +155,14 @@
                 var resultEl = box.querySelector('.tryon-result');
                 var imgEl = box.querySelector('.tryon-img');
                 var errEl = box.querySelector('.tryon-error');
+                var mockNote = box.querySelector('.tryon-mock-note');
                 var loaded = false;
 
                 function load(){
                     loaded = true;
                     errEl.style.display='none';
                     resultEl.style.display='none';
+                    mockNote.style.display='none';
                     statusEl.style.display='block';
                     fetch(baseUrl, {headers:{'X-Requested-With':'fetch'}})
                         .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
@@ -164,6 +172,11 @@
                                 var u = res.d.result_url;
                                 imgEl.src = u + (u.indexOf('?')>-1?'&':'?') + 't=' + Date.now();
                                 resultEl.style.display='block';
+                                // Be honest when the preview is the in-house
+                                // composite, not the real AI engine.
+                                if(res.d.backend === 'mock' || !res.d.backend){
+                                    mockNote.style.display='block';
+                                }
                             } else {
                                 errEl.textContent = (res.d && res.d.error) || 'Something went wrong.';
                                 errEl.style.display='block';
