@@ -3504,3 +3504,7 @@ html { scroll-behavior: smooth; }
 }
 .chat-reset:hover { color: var(--ink); }
 #inputArea { background: rgba(250, 249, 246, 0.95); }
+
+/* Full-bleed sections use calc(50% - 50vw), which overhangs by the
+   scrollbar width; clip it (clip, not hidden — keeps position:sticky). */
+html, body { overflow-x: clip; }

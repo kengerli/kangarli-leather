@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "django",
+      "runtimeExecutable": "C:\\Desktop Files\\Projects\\Django Marketplace Project\\heritage_project\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["manage.py", "runserver", "8642"],
+      "port": 8642
+    }
+  ]
+}
