@@ -16,8 +16,7 @@ def robots_txt(request):
         "# Разрешить индексацию статики",
         "Allow: /static/",
         "",
-        "# Плейсхолдер для будущего ситмапа",
-        "# Sitemap: https://kangarli.az/sitemap.xml", # Заменишь на реальный домен
+        f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
     ]
     content = "\n".join(lines)
     return HttpResponse(content, content_type="text/plain; charset=utf-8")

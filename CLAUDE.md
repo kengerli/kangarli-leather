@@ -36,7 +36,7 @@ Apps talk to each other only through model relationships — no cross-app view i
 python manage.py runserver
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics --settings=core.settings_test -v 2
+python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics store.tests.test_ai_stylist --settings=core.settings_test -v 2
 stripe listen --forward-to localhost:8000/orders/webhook/   # forward Stripe webhooks locally
 ```
 

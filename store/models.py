@@ -120,6 +120,10 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('store:product_detail', args=[self.id, self.slug])
+
     @property
     def available_stock(self):
         """

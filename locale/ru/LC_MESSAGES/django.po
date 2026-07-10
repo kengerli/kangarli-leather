@@ -764,3 +764,6 @@ msgstr "Магазин работает в тестовой среде Stripe �
 
 msgid "any future expiry date, any CVC."
 msgstr "любая будущая дата, любой CVC."
+
+msgid "Handcrafted Azerbaijani leather goods — belts, bags, hats, jackets and boots, cut and stitched by hand in the Kangarli atelier in Baku."
+msgstr "Изделия из кожи ручной работы из Азербайджана — ремни, сумки, шляпы, куртки и сапоги, скроенные и прошитые вручную в ателье Kangarli в Баку."

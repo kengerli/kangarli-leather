@@ -28,4 +28,5 @@ jobs:
           store.tests.test_cart
           store.tests.test_models
           store.tests.test_stock_semantics
+          store.tests.test_ai_stylist
           --settings=core.settings_test -v 2

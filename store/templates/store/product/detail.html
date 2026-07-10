@@ -6,6 +6,35 @@
     {{ product.name }} - Kangarli Leather
 {% endblock %}
 
+{% block meta %}
+<meta name="description" content="{{ product.description|striptags|truncatechars:160 }}">
+<meta property="og:site_name" content="Kangarli Leather">
+<meta property="og:type" content="product">
+<meta property="og:title" content="{{ product.name }} — Kangarli Leather">
+<meta property="og:description" content="{{ product.description|striptags|truncatechars:200 }}">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+{% if product.image %}<meta property="og:image" content="{{ product.image.url }}">{% endif %}
+<meta property="product:price:amount" content="{{ product.price }}">
+<meta property="product:price:currency" content="AZN">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "{{ product.name|escapejs }}",
+    "description": "{{ product.description|striptags|truncatechars:300|escapejs }}",
+    {% if product.image %}"image": "{{ product.image.url }}",{% endif %}
+    "brand": {"@type": "Brand", "name": "Kangarli Leather"},
+    "offers": {
+        "@type": "Offer",
+        "url": "{{ request.build_absolute_uri }}",
+        "price": "{{ product.price }}",
+        "priceCurrency": "AZN",
+        "availability": "{% if product.available_stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+    }
+}
+</script>
+{% endblock %}
+
 {% block content %}
 
 <div class="product-detail-wrapper mt-4 mb-5">
