@@ -25,7 +25,7 @@ Stripe runs in **sandbox mode** — no real money moves, and the checkout page r
 |---|---|
 | ![Catalog](docs/screenshots/catalog.png) | ![Product](docs/screenshots/product-detail.png) |
 
-| AI Stylist — Fiko | The Maison |
+| AI Stylist — Fiko | Our Story |
 |---|---|
 | ![AI Stylist](docs/screenshots/ai-stylist.png) | ![About](docs/screenshots/about.png) |
 

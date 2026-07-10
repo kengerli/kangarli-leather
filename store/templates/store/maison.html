@@ -17,7 +17,7 @@
         color: #a07d52;
         margin-bottom: 14px;
     }
-    .maison-overline-light { color: #c9a877; }
+    .maison-overline-light { color: #9a8880; }
     .maison-section-title {
         font-family: 'Playfair Display', serif;
         font-weight: 600;
@@ -25,15 +25,16 @@
         font-size: clamp(1.8rem, 4vw, 2.6rem);
         margin: 0;
     }
-    .maison-section-title-light { color: #f7f3ec; }
+    .maison-section-title-light { color: #16100c; }
     .maison-rule { width: 56px; height: 2px; background: #b08d57; margin-top: 18px; }
     .maison-rule-center { margin-left: auto; margin-right: auto; }
-    .maison-rule-light { background: #c9a877; }
+    .maison-rule-light { background: #b08c3e; }
 
-    /* Hero */
+    /* Hero — light editorial band; the global h1 { color: var(--ink) }
+       rule now works with the background instead of vanishing into it. */
     .maison-hero {
-        background: linear-gradient(160deg, #2e1f1a 0%, #1c1310 100%);
-        color: #f7f3ec;
+        background: #f6f2ec;
+        border-bottom: 1px solid #eee8df;
         padding: clamp(80px, 14vw, 150px) 20px;
         text-align: center;
         overflow: hidden;
@@ -41,15 +42,15 @@
     .maison-hero-inner { max-width: 760px; margin: 0 auto; }
     .maison-hero-title {
         font-family: 'Playfair Display', serif;
-        font-weight: 600;
+        font-weight: 500;
         font-size: clamp(2.4rem, 7vw, 4.4rem);
         line-height: 1.05;
         margin: 0;
     }
-    .maison-hero-title em { font-style: italic; color: #c9a877; }
+    .maison-hero-title em { font-style: italic; color: #b08c3e; }
     .maison-hero-sub {
         font-family: 'Inter', sans-serif;
-        color: #d8cbbd;
+        color: #6a5c50;
         line-height: 1.9;
         font-size: clamp(0.95rem, 2vw, 1.08rem);
         margin-top: 26px;
@@ -128,22 +129,24 @@
         max-width: 540px;
     }
 
-    /* Curated Partners */
+    /* Curated Partners — light band, cards on cream */
     .maison-partners {
-        background: linear-gradient(160deg, #241a15 0%, #160f0c 100%);
+        background: #fcfbf9;
+        border-top: 1px solid #eee8df;
+        border-bottom: 1px solid #eee8df;
         padding: clamp(60px, 9vw, 110px) 0;
     }
     .maison-partners-intro {
         font-family: 'Inter', sans-serif;
-        color: #cdbfb0;
+        color: #6a5c50;
         line-height: 1.9;
         font-size: 0.98rem;
         max-width: 620px;
         margin: 22px auto 0;
     }
     .maison-partner-card {
-        background: #f7f3ec;
-        border: 1px solid #3a2a22;
+        background: #f6f2ec;
+        border: 1px solid #eee8df;
         padding: clamp(28px, 5vw, 48px);
         scroll-margin-top: 96px;
     }
