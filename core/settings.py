@@ -271,3 +271,47 @@ EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', EMAIL_HOST_USER)
+
+# --- LOGGING ---
+# Render captures stdout/stderr, so a console handler is all production
+# needs; the format carries level/logger/time for grep-ability.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.getenv('LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        # Quieten the per-request noise from runserver; errors still surface.
+        'django.server': {'level': 'WARNING'},
+    },
+}
+
+# --- SENTRY (error tracking) ---
+# Activated only when SENTRY_DSN is set, so local dev and CI run without
+# the dependency doing anything.
+SENTRY_DSN = os.getenv('SENTRY_DSN', '')
+if SENTRY_DSN:
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=os.getenv('SENTRY_ENVIRONMENT', 'production'),
+        # Errors are the point; keep performance tracing cheap.
+        traces_sample_rate=float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', '0.1')),
+        # Never ship user PII (emails, usernames) to a third party by default.
+        send_default_pii=False,
+    )

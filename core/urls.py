@@ -4,7 +4,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from store.sitemaps import SITEMAPS
-from .views import robots_txt
+from .views import healthz, robots_txt
 
 
 urlpatterns = [
@@ -18,6 +18,7 @@ urlpatterns = [
     path('orders/', include('orders.urls', namespace='orders')), 
 
     path('robots.txt', robots_txt, name='robots_txt'),
+    path('healthz/', healthz, name='healthz'),
     
     # Store must be at the bottom because it catches root URLs
     path('', include('store.urls', namespace='store')),

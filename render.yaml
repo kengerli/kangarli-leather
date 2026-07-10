@@ -5,6 +5,7 @@ services:
     plan: free
     buildCommand: "./build.sh"
     startCommand: "gunicorn core.wsgi:application"
+    healthCheckPath: /healthz/
     envVars:
       - key: SECRET_KEY
         generateValue: true
@@ -29,4 +30,6 @@ services:
       - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: CONTACT_EMAIL
+        sync: false
+      - key: SENTRY_DSN
         sync: false
