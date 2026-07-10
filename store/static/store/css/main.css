@@ -3508,3 +3508,25 @@ html { scroll-behavior: smooth; }
 /* Full-bleed sections use calc(50% - 50vw), which overhangs by the
    scrollbar width; clip it (clip, not hidden — keeps position:sticky). */
 html, body { overflow-x: clip; }
+
+/* ── SANDBOX NOTE: demo-mode hint on the payment page ── */
+.sandbox-note {
+    border: 1px solid var(--hairline);
+    border-left: 2px solid var(--gold);
+    background: var(--parchment);
+    padding: 12px 16px;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: var(--taupe);
+}
+.sandbox-note strong { color: var(--ink); font-weight: 600; letter-spacing: 0.5px; }
+.sandbox-note-tag {
+    display: inline-block;
+    margin-right: 6px;
+    font-family: var(--font-ui);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #b08c3e;
+}

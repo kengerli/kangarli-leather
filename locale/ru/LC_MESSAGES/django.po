@@ -755,3 +755,12 @@ msgid_plural "Only %(counter)s pieces left in stock."
 msgstr[0] "В наличии осталось всего %(counter)s изделие."
 msgstr[1] "В наличии осталось всего %(counter)s изделия."
 msgstr[2] "В наличии осталось всего %(counter)s изделий."
+
+msgid "Demo mode"
+msgstr "Демо-режим"
+
+msgid "This store runs on Stripe's sandbox — no real charges. Use test card"
+msgstr "Магазин работает в тестовой среде Stripe — реальных списаний нет. Используйте тестовую карту"
+
+msgid "any future expiry date, any CVC."
+msgstr "любая будущая дата, любой CVC."

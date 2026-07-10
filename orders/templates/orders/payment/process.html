@@ -60,6 +60,13 @@
                         </button>
                     </form>
 
+                    <div class="sandbox-note mb-4">
+                        <span class="sandbox-note-tag">{% trans "Demo mode" %}</span>
+                        {% trans "This store runs on Stripe's sandbox — no real charges. Use test card" %}
+                        <strong>4242&nbsp;4242&nbsp;4242&nbsp;4242</strong>,
+                        {% trans "any future expiry date, any CVC." %}
+                    </div>
+
                     <div class="text-center">
                         <p class="text-muted mb-2" style="font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase;">{% trans "Guaranteed safe & secure checkout" %}</p>
                         <div class="d-flex justify-content-center gap-3 fs-3" style="color: #d7ccc8;">

@@ -1,20 +1,33 @@
 # Kangarli Leather — E-Commerce Marketplace
 
-A full-featured e-commerce platform for handcrafted Azerbaijani leather goods, built with Django.
+[![tests](https://github.com/kengerli/kangarli-leather/actions/workflows/tests.yml/badge.svg)](https://github.com/kengerli/kangarli-leather/actions/workflows/tests.yml)
+
+A full-featured e-commerce platform for handcrafted Azerbaijani leather goods, built with Django. Editorial-minimalist storefront, production-grade payment integrity, AI stylist grounded in the live catalog.
 
 **Live demo:** https://kangarli-leather.onrender.com
+
+## Try the demo in 2 minutes
+
+Stripe runs in **sandbox mode** — no real money moves, and the checkout page reminds you of the test card.
+
+1. Browse the catalog, open a product — note the **size guide**, **virtual try-on** (real AI-generated on-model previews) and **recently viewed** strip.
+2. Register (open sign-up) and add something to the cart.
+3. Check out with Stripe's test card: **4242 4242 4242 4242**, any future expiry, any CVC.
+4. Watch the order appear in your history with delivery-stage tracking, a PDF certificate, and the review form unlock (verified-purchase-only).
+5. Ask **Fiko** (Style AI in the nav) for "a gift under 300 AZN" — every product it recommends is resolved against the live database, it cannot invent items or prices.
+6. Switch the site to Русский or Azərbaycan in the footer.
 
 ---
 
 ## Screenshots
 
-| Product Catalog | AI Stylist — Fiko |
+| Home & Catalog | Product Detail |
 |---|---|
-| ![Catalog](docs/screenshots/catalog.png) | ![AI Stylist](docs/screenshots/ai-stylist.png) |
+| ![Catalog](docs/screenshots/catalog.png) | ![Product](docs/screenshots/product-detail.png) |
 
-| Product Detail | Order Successful |
+| AI Stylist — Fiko | The Maison |
 |---|---|
-| ![Product](docs/screenshots/product-detail.png) | ![Payment](docs/screenshots/payment-success.png) |
+| ![AI Stylist](docs/screenshots/ai-stylist.png) | ![About](docs/screenshots/about.png) |
 
 ---
 
@@ -25,8 +38,13 @@ A full-featured e-commerce platform for handcrafted Azerbaijani leather goods, b
 - **Shopping cart** — session-based, stock-capped at add time
 - **Stripe Checkout + Webhooks** — stock deduction and order fulfillment happen exclusively in the webhook to prevent double-processing
 - **User accounts** — registration, login (with brute-force lockout), order history with delivery stage tracking
-- **AI Stylist** — Groq-powered (LLaMA) chat assistant for product recommendations
+- **AI Stylist "Fiko"** — Groq-powered (LLaMA) chat, grounded in the live catalog: budget extraction, `[ID:n]` tags resolved server-side so it can never invent products or prices; conversation survives reload; add-to-cart straight from a chat card
+- **Virtual Try-On** — pluggable engine (`mock` / LightX / FASHN); on-model previews are generated once per product and cached
+- **Wishlist** — standalone page + dashboard section
+- **Size guide** — per-category modal (belts in cm, EU shoe sizes, hat circumference) driven by the same size definitions that create stock variants
+- **Recently viewed** — session-based strip on the product page
 - **Favorites & Reviews** — verified-purchase-only reviews
+- **i18n** — English / Azerbaijani / Russian, including Russian plural forms
 - **Newsletter** subscription
 - **Admin panel** — Jazzmin theme with inline variant management
 - **Rate limiting** — django-axes + django-ratelimit on login and order endpoints
@@ -42,10 +60,11 @@ A full-featured e-commerce platform for handcrafted Azerbaijani leather goods, b
 | Database | PostgreSQL (production) / SQLite (local) |
 | Payments | Stripe Checkout + Webhooks |
 | Media | Cloudinary |
-| AI | Groq API (LLaMA 3.1) |
+| AI | Groq API (LLaMA 3.3) |
 | Auth security | django-axes |
 | Static files | WhiteNoise |
 | Deployment | Render |
+| CI | GitHub Actions — full test suite on every push |
 
 ---
 
@@ -127,7 +146,7 @@ Copy the `whsec_...` key it prints into your `.env` as `STRIPE_WEBHOOK_SECRET`.
 ### 5. Run tests
 
 ```bash
-python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models --settings=core.settings_test -v 2
+python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics --settings=core.settings_test -v 2
 ```
 
 ---
@@ -141,6 +160,10 @@ python manage.py test orders.tests.test_webhook orders.tests.test_views store.te
 **Stock cap at cart level** — `Cart.add()` enforces the variant stock limit on every add, so users can never place an order for more units than exist. The variant is checked first, with a fallback to the legacy `product.stock` field.
 
 **Verified-purchase reviews** — the review form is only shown to users who have a paid `OrderItem` for that product.
+
+**Grounded AI, not free-text AI** — Fiko's prompt contains only real in-stock products, and it must refer to them as `[ID:n]` tags. The server resolves each tag against the database and rewrites it into the product's actual name and price, so a hallucinated product or wrong price physically cannot reach the customer.
+
+**Try-on generated once, served forever** — each (product, mannequin) preview is rendered by the AI engine a single time and cached on a model row; switching `TRYON_BACKEND` invalidates the cache automatically. A paid engine therefore costs ~one generation per product, not per view.
 
 ---
 
