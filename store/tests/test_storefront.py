@@ -119,3 +119,19 @@ class AccountPagesTests(TestCase):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
         page = self.client.get(reverse("orders:user_orders"))
         self.assertNotContains(page, reverse("orders:order_certificate", args=[order.id]))
+
+
+class StaticPhotoFormatTests(SimpleTestCase):
+    """A WebP or AVIF file named .jpg is served with the wrong type and may not show in Safari."""
+
+    def test_extension_matches_content(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        from PIL import Image
+
+        formats = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
+        for path in (Path(settings.BASE_DIR) / "store" / "static").rglob("*"):
+            if path.suffix.lower() in formats:
+                with Image.open(path) as image:
+                    self.assertEqual(image.format, formats[path.suffix.lower()], path.name)
