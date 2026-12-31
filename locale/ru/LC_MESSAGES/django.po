@@ -1185,3 +1185,26 @@ msgstr "Отправляем..."
 
 msgid "Message sent. We will reply within 24 hours."
 msgstr "Сообщение отправлено. Ответим в течение 24 часов."
+
+msgid "Added to your bag"
+msgstr "Добавлено в корзину"
+
+#, python-format
+msgid "\"%(name)s\" (size %(size)s) is out of stock."
+msgstr "«%(name)s» (размер %(size)s) нет в наличии."
+
+#, python-format
+msgid "Only %(stock)s available. Quantity set to %(quantity)s."
+msgstr "В наличии только %(stock)s. Количество: %(quantity)s."
+
+#, python-format
+msgid "Quantity updated for \"%(name)s\"."
+msgstr "Количество изменено: «%(name)s»."
+
+#, python-format
+msgid "Only %(stock)s in stock. Your bag holds all of them."
+msgstr "В наличии только %(stock)s, и всё уже в вашей корзине."
+
+#, python-format
+msgid "\"%(name)s\" added to your bag."
+msgstr "«%(name)s» в вашей корзине."

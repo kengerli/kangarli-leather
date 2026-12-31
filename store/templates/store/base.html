@@ -25,6 +25,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Arvo:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'store/css/main.css' %}">
     <link rel="stylesheet" href="{% static 'store/css/atelier.css' %}">
+    <script src="{% static 'store/js/motion.js' %}"></script>
 </head>
 <body>
 
@@ -58,7 +59,7 @@
             {% else %}
             <a class="top-link d-none d-lg-inline-block" href="{% url 'account:login' %}">{% trans "Log In" %}</a>
             {% endif %}
-            <a class="top-link" href="{% url 'cart:cart_detail' %}">{% trans "Bag" %}{% if cart_items_count %} ({{ cart_items_count }}){% endif %}</a>
+            <a class="top-link" href="{% url 'cart:cart_detail' %}">{% trans "Bag" %}<span data-bag-count>{% if cart_items_count %} ({{ cart_items_count }}){% endif %}</span></a>
         </div>
     </div>
     <div class="collapse top-search" id="siteSearch">
