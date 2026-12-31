@@ -31,6 +31,13 @@ class Cart(object):
         # варианты, размер без своего варианта продавать нельзя (0) —
         # никакого тихого fallback на legacy product.stock.
         available = product.sellable_stock(size)
+        # Другие строки того же товара и размера (с иной гравировкой) берут
+        # из того же остатка.
+        available -= sum(
+            line['quantity'] for key, line in self.cart.items()
+            if key != item_key
+            and line['product_id'] == product_id and line['size'] == size
+        )
 
         if override_quantity:
             new_quantity = min(quantity, available)
@@ -87,7 +94,9 @@ class Cart(object):
         for key, stored in list(self.cart.items()):
             item = stored.copy()  # never mutate the session dict
             item['product'] = products_dict[item['product_id']]
-            item['price'] = Decimal(item['price'])
+            # Always the live catalog price: the one stored at add-time may be
+            # weeks old. It is frozen only when OrderItem is created.
+            item['price'] = item['product'].price
             item['engraving'] = item.get('engraving', '')
             item['engraving_fee'] = (
                 Decimal(settings.ENGRAVING_FEE) if item['engraving'] else Decimal('0')
@@ -101,10 +110,4 @@ class Cart(object):
         return sum(item['quantity'] for item in self.cart.values())
 
     def get_total_price(self):
-        total = Decimal('0')
-        for item in self.cart.values():
-            unit = Decimal(item['price'])
-            if item.get('engraving'):
-                unit += Decimal(settings.ENGRAVING_FEE)
-            total += unit * item['quantity']
-        return total
+        return sum((item['total_price'] for item in self), Decimal('0'))

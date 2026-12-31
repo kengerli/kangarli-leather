@@ -83,10 +83,12 @@
                             {% for fav in favorites %}
                                 <div class="col">
                                     <div class="acc-product-card">
-                                        <a href="{% url 'store:toggle_favorite' fav.product.id %}"
-                                           class="acc-heart text-decoration-none">
-                                            <i class="bi bi-heart-fill" style="color: #b08c3e;"></i>
-                                        </a>
+                                        <form action="{% url 'store:toggle_favorite' fav.product.id %}" method="post">
+                                            {% csrf_token %}
+                                            <button type="submit" class="acc-heart border-0 p-0" aria-label="{% trans 'Remove' %}">
+                                                <i class="bi bi-heart-fill" style="color: #b08c3e;"></i>
+                                            </button>
+                                        </form>
                                         <a href="{% url 'store:product_detail' fav.product.id fav.product.slug %}"
                                            class="acc-product-img-wrap">
                                             {% if fav.product.image %}

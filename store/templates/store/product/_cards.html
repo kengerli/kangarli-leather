@@ -8,14 +8,16 @@
             {% endif %}
 
             {% if request.user.is_authenticated %}
-                <a href="{% url 'store:toggle_favorite' product.id %}" class="position-absolute text-decoration-none catalog-heart"
-                    style="top: 10px; right: 12px; z-index: 10;">
+                <form action="{% url 'store:toggle_favorite' product.id %}" method="post" class="fav-form">
+                    {% csrf_token %}
+                    <button type="submit" class="catalog-heart" aria-label="{% if product.id in favorite_product_ids %}{% trans 'Saved to Wishlist' %}{% else %}{% trans 'Add to Wishlist' %}{% endif %}">
                     {% if product.id in favorite_product_ids %}
                         <i class="bi bi-heart-fill" style="color: #b08c3e;"></i>
                     {% else %}
                         <i class="bi bi-heart"></i>
                     {% endif %}
-                </a>
+                    </button>
+                </form>
             {% endif %}
 
             <a href="{% url 'store:product_detail' product.id product.slug %}"

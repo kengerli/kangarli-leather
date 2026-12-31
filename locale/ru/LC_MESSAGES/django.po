@@ -767,3 +767,39 @@ msgstr "любая будущая дата, любой CVC."
 
 msgid "Handcrafted Azerbaijani leather goods — belts, bags, hats, jackets and boots, cut and stitched by hand in the Kangarli atelier in Baku."
 msgstr "Изделия из кожи ручной работы из Азербайджана — ремни, сумки, шляпы, куртки и сапоги, скроенные и прошитые вручную в ателье Kangarli в Баку."
+
+msgid "Stitched by hand"
+msgstr "Прошито вручную"
+
+msgid "in our Baku atelier"
+msgstr "в нашем бакинском ателье"
+
+msgid "of authenticity with every order"
+msgstr "подлинности к каждому заказу"
+
+msgid "Free delivery"
+msgstr "Бесплатная доставка"
+
+msgid "on orders over 500 AZN"
+msgstr "при заказе от 500 AZN"
+
+msgid "Shop by craft"
+msgstr "Категории"
+
+msgid "Start with the hide"
+msgstr "Начните с кожи"
+
+msgid "Menu"
+msgstr "Меню"
+
+msgid "All rights reserved."
+msgstr "Все права защищены."
+
+msgid "Premium handcrafted leather goods with a western soul. Designed to age beautifully and last generations."
+msgstr "Премиальные изделия из кожи ручной работы с духом вестерна. Созданы красиво стареть и служить поколениями."
+
+msgid "Too many requests. Please wait a minute and try again."
+msgstr "Слишком много запросов. Подождите минуту и попробуйте снова."
+
+msgid "You do not have access to this page."
+msgstr "У вас нет доступа к этой странице."

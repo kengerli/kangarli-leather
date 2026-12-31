@@ -30,4 +30,6 @@ jobs:
           store.tests.test_stock_semantics
           store.tests.test_ai_stylist
           core.tests
+          core.test_hardening
+          account.tests
           --settings=core.settings_test -v 2

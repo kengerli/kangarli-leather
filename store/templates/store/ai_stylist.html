@@ -103,7 +103,7 @@
     function escapeHTML(s) {
         const d = document.createElement('div');
         d.textContent = s == null ? '' : String(s);
-        return d.innerHTML;
+        return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function buildProductCards(products) {
@@ -123,7 +123,10 @@
                    </form>`
                 : `<a href="${escapeHTML(p.url)}" class="card-btn">${I18N.chooseSize} →</a>`;
             const heart = p.id
-                ? `<a href="/favorite/${p.id}/" class="card-heart" title="${I18N.saveIt}"><i class="bi bi-heart"></i></a>`
+                ? `<form action="/favorite/${p.id}/" method="post" class="m-0">
+                       <input type="hidden" name="csrfmiddlewaretoken" value="${CSRF_TOKEN}">
+                       <button type="submit" class="card-heart" title="${I18N.saveIt}" aria-label="${I18N.saveIt}"><i class="bi bi-heart"></i></button>
+                   </form>`
                 : '';
             return `
                 <div class="chat-product-card">
@@ -142,7 +145,7 @@
         return `<div class="product-cards-row">${cards}</div>`;
     }
 
-    function appendMessage(role, text, products = [], remember = true) {
+    function appendMessage(role, text, products = [], remember = true, icon = '') {
         const row = document.createElement('div');
         row.className = `msg-row ${role}-row`;
 
@@ -151,7 +154,7 @@
             row.innerHTML = `
                 <div class="avatar-circle">F</div>
                 <div class="msg-bubble assistant-bubble">
-                    <div>${text}</div>
+                    <div${icon ? ' class="chat-error"' : ''}>${icon ? `<i class="bi ${icon} me-1"></i>` : ''}${escapeHTML(text)}</div>
                     ${cardsHTML}
                 </div>`;
         } else {
@@ -230,13 +233,11 @@
                 conversationHistory.push({ role: 'assistant', content: data.reply });
                 persist();
             } else {
-                appendMessage('assistant',
-                    `<span class="chat-error"><i class="bi bi-exclamation-circle me-1"></i>${escapeHTML(data.message || I18N.error)}</span>`);
+                appendMessage('assistant', data.message || I18N.error, [], false, 'bi-exclamation-circle');
             }
         } catch (err) {
             typingEl.style.display = 'none';
-            appendMessage('assistant',
-                `<span class="chat-error"><i class="bi bi-wifi-off me-1"></i>${I18N.connError}</span>`);
+            appendMessage('assistant', I18N.connError, [], false, 'bi-wifi-off');
         } finally {
             sendBtn.disabled = {% if request.user.is_authenticated %}false{% else %}true{% endif %};
             userInput.focus();

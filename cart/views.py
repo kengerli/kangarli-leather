@@ -3,6 +3,7 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 
 from store.models import Product
+from core.http import safe_referer
 from .cart import Cart
 from .forms import CartAddProductForm
 
@@ -10,7 +11,7 @@ from .forms import CartAddProductForm
 @require_POST
 def cart_add(request, product_id):
     cart = Cart(request)
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, is_available=True)
     form = CartAddProductForm(request.POST, product=product)
 
     if form.is_valid():
@@ -54,7 +55,7 @@ def cart_add(request, product_id):
             else:
                 messages.success(request, f'"{product.name}" added to your cart.')
 
-    return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
+    return redirect(safe_referer(request, 'cart:cart_detail'))
 
 
 @require_POST

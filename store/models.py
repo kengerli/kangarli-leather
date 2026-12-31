@@ -167,6 +167,22 @@ class Product(models.Model):
         """(value, label) pairs the storefront should offer for this product."""
         return size_choices_for(self.resolved_size_type())
 
+    def offered_sizes(self):
+        """
+        (value, label) pairs for the size picker. When variants exist they are
+        the source of truth, so a customer never sees "In stock" next to a list
+        of sizes that hold none. In-stock sizes come first (and so preselected).
+        """
+        labels = dict(self.size_choices())
+        variants = list(self.variants.all())
+        if not variants:
+            return self.size_choices()
+        order = {v: i for i, v in enumerate(
+            list(labels) + [value for value, _ in ProductVariant.SIZE_CHOICES]
+        )}
+        variants.sort(key=lambda v: (v.stock <= 0, order.get(v.size, 0), v.size))
+        return [(v.size, labels.get(v.size, v.size)) for v in variants]
+
     def generate_variants(self):
         """
         Create any missing ProductVariant rows for this product's size set.

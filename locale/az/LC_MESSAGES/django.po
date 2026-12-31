@@ -190,3 +190,51 @@ msgstr "Pulsuz"
 
 msgid "Free delivery on orders over 500 AZN"
 msgstr "500 AZN-dən yuxarı sifarişlərə pulsuz çatdırılma"
+
+msgid "Stitched by hand"
+msgstr "Əl ilə tikilib"
+
+msgid "in our Baku atelier"
+msgstr "Bakıdakı atelyemizdə"
+
+msgid "Certificate"
+msgstr "Sertifikat"
+
+msgid "of authenticity with every order"
+msgstr "hər sifarişlə orijinallıq sertifikatı"
+
+msgid "Free delivery"
+msgstr "Pulsuz çatdırılma"
+
+msgid "on orders over 500 AZN"
+msgstr "500 AZN-dən yuxarı sifarişlərdə"
+
+msgid "Shop by craft"
+msgstr "Kateqoriyalar"
+
+msgid "Start with the hide"
+msgstr "Dəridən başlayın"
+
+msgid "Menu"
+msgstr "Menyu"
+
+msgid "Size"
+msgstr "Ölçü"
+
+msgid "All rights reserved."
+msgstr "Bütün hüquqlar qorunur."
+
+msgid "Premium handcrafted leather goods with a western soul. Designed to age beautifully and last generations."
+msgstr "Vestern ruhlu, əl işi premium dəri məmulatları. Gözəl köhnəlmək və nəsillərə xidmət etmək üçün yaradılıb."
+
+msgid "Too many requests. Please wait a minute and try again."
+msgstr "Həddindən çox sorğu. Bir dəqiqə gözləyib yenidən cəhd edin."
+
+msgid "You do not have access to this page."
+msgstr "Bu səhifəyə girişiniz yoxdur."
+
+msgid "Add to Wishlist"
+msgstr "İstək siyahısına əlavə et"
+
+msgid "Saved to Wishlist"
+msgstr "İstək siyahısındadır"

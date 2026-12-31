@@ -8,7 +8,7 @@
 
 {% block content %}
 
-{% if not category and not search_query and products.number == 1 %}
+{% if show_home %}
 <!-- HERO: full-bleed editorial statement, homepage only -->
 <section class="home-hero">
     <div class="home-hero-copy">
@@ -25,9 +25,34 @@
         </div>
     </div>
     <div class="home-hero-media">
-        <img src="{% static 'about_us_photo2.jpg' %}" alt="{% trans 'Handcrafted leather satchel from the Kangarli atelier' %}">
+        <img src="{% static 'about_us_photo2.jpg' %}" alt="{% trans 'Handcrafted leather satchel from the Kangarli atelier' %}" fetchpriority="high">
     </div>
 </section>
+
+<!-- PROMISES: one saddle-stitched line of facts -->
+<ul class="home-promises">
+    <li><strong>{% trans "Stitched by hand" %}</strong><span>{% trans "in our Baku atelier" %}</span></li>
+    <li><strong>{% trans "Certificate" %}</strong><span>{% trans "of authenticity with every order" %}</span></li>
+    <li><strong>{% trans "Free delivery" %}</strong><span>{% trans "on orders over 500 AZN" %}</span></li>
+</ul>
+
+{% if featured_categories|length > 1 %}
+<!-- CATEGORIES: chosen by the hide -->
+<section class="home-hides">
+    <header class="home-hides-head">
+        <span class="eyebrow">{% trans "Shop by craft" %}</span>
+        <h2>{% trans "Start with the hide" %}</h2>
+    </header>
+    <div class="home-hides-grid">
+        {% for c in featured_categories %}
+        <a href="{% url 'store:product_list_by_category' c.slug %}" class="hide-tile hide-tile-{{ forloop.counter }}">
+            <span class="hide-tile-name">{{ c.name }}</span>
+            <span class="hide-tile-count">{% blocktrans count counter=c.piece_count %}{{ counter }} piece{% plural %}{{ counter }} pieces{% endblocktrans %}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endif %}
 
 <!-- Кнопка Filters — только на мобиле -->

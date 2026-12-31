@@ -342,6 +342,27 @@ class LightXTryOnBackend:
         raise TryOnError(f'LightX {ctx} failed: unexpected response {resp}')
 
 
+MAX_PHOTO_PIXELS = 40_000_000
+
+
+def clean_photo(data):
+    """Decode an untrusted upload and return it as a fresh, upright JPEG."""
+    try:
+        img = Image.open(io.BytesIO(data), formats=('JPEG', 'PNG', 'WEBP'))
+        # Checked before decoding: a tiny file can unpack into gigabytes
+        if img.width * img.height > MAX_PHOTO_PIXELS:
+            raise TryOnError('Image dimensions are too large.')
+        img = ImageOps.exif_transpose(img).convert('RGB')
+        img.thumbnail((2000, 2000))
+    except TryOnError:
+        raise
+    except Exception as exc:
+        raise TryOnError('Please upload a JPEG, PNG or WebP photo.') from exc
+    out = io.BytesIO()
+    img.save(out, 'JPEG', quality=90)
+    return out.getvalue()
+
+
 _BACKENDS = {
     'mock': MockTryOnBackend,
     'replicate': ReplicateTryOnBackend,
