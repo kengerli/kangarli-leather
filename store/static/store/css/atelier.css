@@ -296,7 +296,9 @@
 /* ============================================================
    PAPER PAGES: bag, checkout, payment, account
    ============================================================ */
-body { background: var(--paper); }
+/* Safari paints the strip above the header with this colour. */
+body { background: var(--night); }
+body:has(.site-main) { background: var(--paper); }
 .page { min-height: 70vh; padding: 72px 0 130px; }
 .site-full .solid-dark { background: #1a1613; color: var(--chalk) !important; }
 .slim { max-width: 536px; }
