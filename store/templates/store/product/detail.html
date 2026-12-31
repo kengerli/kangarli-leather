@@ -139,7 +139,13 @@
             <a href="{% url 'store:maison' %}#{{ product.artisan.slug }}" class="line-link">{% trans "Discover the maker" %}</a>
         </details>
 
-        {% if product.image %}
+        {% if fit_jacket or fit_hat %}
+        <a class="fit-door" href="{% url 'store:fitting_room' %}?{% if fit_jacket %}jacket{% else %}hat{% endif %}={{ product.id }}">
+            {% if fit_jacket %}<span class="fit-stage"><img src="{{ fit_jacket }}" alt="{% trans 'On our studio model' %}" loading="lazy"></span>
+            {% else %}<span class="piece-photo"><img src="{{ product.image.url|photo:300 }}" alt="" loading="lazy"></span>{% endif %}
+            <span><span>{% trans "See it on the model" %}</span><span class="quiet">{% if fit_jacket %}{% trans "In the fitting room, with any of our hats" %}{% else %}{% trans "In the fitting room, with any of our jackets" %}{% endif %}</span></span>
+        </a>
+        {% elif tryon_live and product.image %}
         <div class="tryon-box" data-url="{% url 'store:mannequin_tryon' product.id %}">
             <button type="button" class="tryon-toggle" aria-expanded="false">
                 <span class="tryon-toggle-label">
@@ -158,20 +164,15 @@
                         <img class="tryon-img" src="" alt="{% trans 'On-model preview' %}">
                     </div>
                     <div class="tryon-error" style="display:none;"></div>
-                    <p class="tryon-mock-note" style="display:none;">
-                        <i class="bi bi-info-circle me-1"></i>{% trans "Concept sketch, composited in-house. Photorealistic AI try-on arrives once the studio connects the engine." %}
-                    </p>
-                    <p class="tryon-fine">{% trans "Try-on with your own photo coming soon for members." %}</p>
                 </div>
             </div>
-        </div>
         </div>
         {% endif %}
     </div>
 </section>
 {% endwith %}
 
-{% if product.image %}
+{% if tryon_live and not fit_jacket and not fit_hat %}
 <script>
             (function(){
                 var box = document.querySelector('.tryon-box');
@@ -182,14 +183,12 @@
                 var resultEl = box.querySelector('.tryon-result');
                 var imgEl = box.querySelector('.tryon-img');
                 var errEl = box.querySelector('.tryon-error');
-                var mockNote = box.querySelector('.tryon-mock-note');
                 var loaded = false;
 
                 function load(){
                     loaded = true;
                     errEl.style.display='none';
                     resultEl.style.display='none';
-                    mockNote.style.display='none';
                     statusEl.style.display='block';
                     fetch(baseUrl, {headers:{'X-Requested-With':'fetch'}})
                         .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
@@ -199,11 +198,6 @@
                                 var u = res.d.result_url;
                                 imgEl.src = u + (u.indexOf('?')>-1?'&':'?') + 't=' + Date.now();
                                 resultEl.style.display='block';
-                                // Be honest when the preview is the in-house
-                                // composite, not the real AI engine.
-                                if(res.d.backend === 'mock' || !res.d.backend){
-                                    mockNote.style.display='block';
-                                }
                             } else {
                                 errEl.textContent = (res.d && res.d.error) || 'Something went wrong.';
                                 errEl.style.display='block';

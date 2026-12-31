@@ -10,7 +10,7 @@ A full-featured e-commerce platform for handcrafted Azerbaijani leather goods, b
 
 Stripe runs in **sandbox mode** — no real money moves, and the checkout page reminds you of the test card.
 
-1. Browse the catalog, open a product — note the **size guide**, **virtual try-on** (real AI-generated on-model previews) and **recently viewed** strip.
+1. Browse the catalog, open a product — note the **size guide**, **fitting room** (jackets and hats on the studio model) and **recently viewed** strip.
 2. Register (open sign-up) and add something to the cart.
 3. Check out with Stripe's test card: **4242 4242 4242 4242**, any future expiry, any CVC.
 4. Watch the order appear in your history with delivery-stage tracking, a PDF certificate, and the review form unlock (verified-purchase-only).
@@ -38,8 +38,9 @@ Stripe runs in **sandbox mode** — no real money moves, and the checkout page r
 - **Shopping cart** — session-based, stock-capped at add time
 - **Stripe Checkout + Webhooks** — stock deduction and order fulfillment happen exclusively in the webhook to prevent double-processing
 - **User accounts** — registration, login (with brute-force lockout), order history with delivery stage tracking
-- **AI Stylist "Fiko"** — Groq-powered (LLaMA) chat, grounded in the live catalog: budget extraction, `[ID:n]` tags resolved server-side so it can never invent products or prices; conversation survives reload; add-to-cart straight from a chat card
-- **Virtual Try-On** — pluggable engine (`mock` / LightX / FASHN); on-model previews are generated once per product and cached
+- **AI Stylist "Fiko"** — Groq-powered chat, grounded in the live catalog: understands the budget across the conversation, `[ID:n]` tags resolved server-side so it can never invent products or prices, puts together whole looks and shows them on the studio model
+- **Fitting room** — jackets and hats on the studio model in any combination, made from the shop's own product photos
+- **Virtual Try-On** — pluggable engine (`mock` / LightX / FASHN); off until an API key is set; previews are generated once per product and cached
 - **Wishlist** — standalone page + dashboard section
 - **Size guide** — per-category modal (belts in cm, EU shoe sizes, hat circumference) driven by the same size definitions that create stock variants
 - **Recently viewed** — session-based strip on the product page
@@ -60,7 +61,7 @@ Stripe runs in **sandbox mode** — no real money moves, and the checkout page r
 | Database | PostgreSQL (production) / SQLite (local) |
 | Payments | Stripe Checkout + Webhooks |
 | Media | Cloudinary |
-| AI | Groq API (LLaMA 3.3) |
+| AI | Groq API (gpt-oss-120b) |
 | Auth security | django-axes |
 | Static files | WhiteNoise |
 | Deployment | Render |

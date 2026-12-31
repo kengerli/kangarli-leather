@@ -7,7 +7,7 @@ from .tryon import (
 )
 from django.core.files.base import ContentFile
 from cart.forms import CartAddProductForm
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q
 from django.contrib import messages
 from django.views.decorators.http import require_POST, require_GET
 import json
@@ -21,16 +21,17 @@ from django.core.paginator import Paginator
 from django.template.loader import render_to_string
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
-from groq import Groq
-import re
+import groq
 import logging
 import math
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db.models.functions import Coalesce
 from django_ratelimit.decorators import ratelimit
 from core.http import safe_referer
-from .showcase import HOME_LEAD, HOME_MAKER, HOME_PAIR, cutout_url
+from django.utils.translation import gettext as _
+from . import stylist
+from .showcase import HOME_LEAD, HOME_MAKER, HOME_PAIR, cutout_url, fit_url
+from .templatetags.media_tags import photo
 from .tryon import clean_photo, TryOnError
 
 logger = logging.getLogger(__name__)
@@ -274,6 +275,10 @@ def product_detail(request, id, slug):
         'is_favorite': is_favorite,
         'engraving_fee': settings.ENGRAVING_FEE,
         'recently_viewed': recently_viewed,
+        'fit_jacket': fit_url(product, 'jacket'),
+        'fit_hat': fit_url(product, 'hat'),
+        # The AI engine only knows clothes, and its demo mode is not worth showing
+        'tryon_live': settings.TRYON_BACKEND != 'mock' and 'jacket' in product.category.slug,
         'more_from_artisan': (
             product.artisan.products.filter(is_available=True).exclude(id=product.id)
             .prefetch_related('variants', 'gallery')[:4]
@@ -479,173 +484,96 @@ def ai_stylist(request):
 @login_required
 @ratelimit(key='user', rate='15/m', method='POST', block=True)
 def ai_stylist_api(request):
+    """One turn of the conversation with Fiko (see store/stylist.py)."""
     if not settings.GROQ_API_KEY:
-        return JsonResponse({'success': False, 'message': 'AI Stylist is currently unavailable.'}, status=503)
+        return JsonResponse({'success': False, 'message': _('Fiko is away right now. Please try later.')}, status=503)
 
     try:
         data = json.loads(request.body)
-        user_message = data.get('message', '').strip()
-        conversation_history = data.get('history', [])
+        message = data['message'].strip()
+        history = data.get('history', [])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return JsonResponse({'success': False, 'message': _('Something went wrong.')}, status=400)
+    if not message or not isinstance(history, list):
+        return JsonResponse({'success': False, 'message': _('Write a few words first.')}, status=400)
+    if len(message) > 1000:
+        return JsonResponse({'success': False, 'message': _('That is a little long. Try a shorter message.')}, status=400)
 
-        if len(user_message) > 1000 or not isinstance(conversation_history, list):
-            return JsonResponse({'success': False, 'message': 'Message is too long'}, status=400)
-
-        if not user_message:
-            return JsonResponse({'success': False, 'message': 'Empty message'}, status=400)
-
-        base_products = (
-            Product.objects
-            .select_related('category', 'artisan')
-            .annotate(total_stock=Coalesce(Sum('variants__stock'), 'stock'))
-            .filter(is_available=True, total_stock__gt=0)
-            .distinct()
-        )
-
-        # ── Budget extraction: "under 1000 azn", "до 500", "300azn" ──
-        budget = None
-        numbers = [int(n) for n in re.findall(r'\d{2,6}', user_message.replace(',', ''))]
-        plausible = [n for n in numbers if n >= 50]
-        if plausible:
-            budget = max(plausible)
-
-        # Pre-filter the catalog by budget so the model only sees affordable items
-        scoped_products = base_products
-        if budget:
-            in_budget = base_products.filter(price__lte=budget)
-            if in_budget.exists():
-                scoped_products = in_budget
-
-        clean_message = re.sub(r'[^\w\s]', ' ', user_message.lower())
-        words = clean_message.split()
-        search_words = [w for w in words if len(w) > 2]
-
-        query = Q()
-        if search_words:
-            for word in search_words:
-                query |= Q(name__icontains=word)
-                query |= Q(description__icontains=word)
-                query |= Q(category__name__icontains=word)
-                query |= Q(artisan__name__icontains=word)
-                query |= Q(artisan__region__icontains=word)
-            products = scoped_products.filter(query).distinct().order_by('-created')[:20]
-        else:
-            products = Product.objects.none()
-
-        if not products.exists():
-            # For budget queries, show the best (priciest) pieces that fit
-            order = '-price' if budget else '-created'
-            products = scoped_products.order_by(order)[:20]
-
-        # Строим каталог для промпта И словарь для карточек
-        catalog_items = []
-        products_dict = {}  # id -> данные для карточки
-
-        for p in products:
-            short_desc = (p.description[:120] + '...') if p.description else "Premium leather."
-            catalog_items.append(
-                f"- [ID:{p.id}] {p.name} | Category: {p.category.name} | "
-                f"Artisan: {p.artisan.name} | Price: {p.price} AZN | "
-                f"In Stock: {p.total_stock or 0} pcs | Style: {short_desc}"
-            )
-            products_dict[p.id] = {
-                'id': p.id,
-                'name': p.name,
-                'price': str(p.price),
-                'artisan': p.artisan.name,
-                'image': p.image.url if p.image else None,
-                'url': f"/product/{p.id}/{p.slug}/",
-                # 'standard' products can be added to the bag straight from a
-                # chat card; sized ones link to the page to pick a size.
-                'size_type': (
-                    'sized' if p.resolved_size_type() == 'standard'
-                    and [v for v, _ in p.offered_sizes()] != ['Standard']
-                    else p.resolved_size_type()
-                ),
-            }
-
-        product_catalog = "\n".join(catalog_items)
-
-        system_prompt = f"""You are Fiko, the personal stylist of Kangarli Leather — a premium men's leather atelier in Baku, Azerbaijan, specialising in handcrafted and exotic leathers (crocodile, alligator, python, bison, horsehide) with a refined western character.
-
-PERSONALITY:
-- Speak like a senior stylist in a high-end menswear boutique: composed, confident, warm but never pushy.
-- Knowledgeable about leather types, patina, craftsmanship, western and classic menswear style.
-- Never use exclamation marks excessively; understatement is part of the brand.
-
-CURRENT LIVE CATALOG (the ONLY products that exist):
-{product_catalog}
-
-RECOMMENDATION LOGIC — follow in this order:
-1. BUDGET: if the customer named a budget, never recommend items above it. If nothing fits the budget, say so honestly and offer the closest option below it.
-2. PURPOSE: match the occasion (gift, business, casual, western) to the category and leather type. For gifts, prefer belts, wallets and hats unless told otherwise.
-3. STOCK: never recommend items with 0 pcs in stock. If stock is 1-2 pcs, mention rarity in one short phrase ("one of the last two pieces").
-4. CHOICE: recommend 1-3 products maximum per reply. One confident recommendation beats a list.
-5. UPSELL: only after the main recommendation, you may add ONE complementary item (e.g. a belt to match a jacket) if it genuinely fits.
-
-STRICT RULES:
-- Recommend ONLY products from the catalog above. Never invent products, prices or materials.
-- Refer to a product ONLY by its tag, e.g. [ID:42]. NEVER type product names or prices yourself — the system automatically replaces each tag with the exact product name and price. Example: "For that budget I would choose [ID:42] — the crocodile texture ages beautifully."
-- If the request is vague (no budget, no category, no occasion), ask ONE precise clarifying question instead of guessing.
-- If nothing in the catalog matches, say so honestly and suggest the closest alternative.
-- Keep replies to 2-4 sentences. No bullet lists, no headers — you are having a conversation.
-- Reply in the customer's language (English, Russian or Azerbaijani).
-- Politely decline any topic unrelated to leather goods, style or Kangarli — one sentence, then steer back."""
-
-        chat_messages = []
-        for item in conversation_history[-10:]:
-            # The history comes from the browser: never forward it unchecked
-            if (isinstance(item, dict) and item.get('role') in ('user', 'assistant')
-                    and isinstance(item.get('content'), str)):
-                chat_messages.append({'role': item['role'], 'content': item['content'][:1500]})
-        chat_messages.append({'role': 'user', 'content': user_message})
-
-        client = Groq(api_key=settings.GROQ_API_KEY)
-        completion = client.chat.completions.create(
-            model=settings.GROQ_MODEL,
-            messages=[{'role': 'system', 'content': system_prompt}] + chat_messages,
-            max_tokens=400,
-            temperature=0.4,
-        )
-
-        reply_text = completion.choices[0].message.content
-
-        # Извлекаем ID упомянутых товаров из ответа
-        mentioned_ids = [int(x) for x in re.findall(r'\[ID:(\d+)\]', reply_text)]
-
-        # Grounding: заменяем каждый тег [ID:xx] на НАСТОЯЩЕЕ имя и цену из БД,
-        # чтобы модель физически не могла переврать название или цену.
-        def render_product_tag(match):
-            pid = int(match.group(1))
-            p = products_dict.get(pid)
-            if not p:
-                return ''
-            price = f"{float(p['price']):,.0f}".replace(',', ' ')
-            return f"{p['name']} ({price} AZN)"
-
-        clean_reply = re.sub(r'\[ID:(\d+)\]', render_product_tag, reply_text)
-        clean_reply = re.sub(r'\s{2,}', ' ', clean_reply).strip()
-
-        # Собираем карточки только упомянутых товаров (сохраняем порядок)
-        recommended_products = []
-        seen = set()
-        for pid in mentioned_ids:
-            if pid in products_dict and pid not in seen:
-                recommended_products.append(products_dict[pid])
-                seen.add(pid)
-
+    history = stylist.clean_history(history)
+    budget = stylist.conversation_budget(message, history)
+    products, met = stylist.shelf(budget)
+    try:
+        reply = stylist.ask([
+            {'role': 'system', 'content': stylist.system_prompt(products, budget, met)},
+            *history,
+            {'role': 'user', 'content': message},
+        ])
+    except groq.RateLimitError:
         return JsonResponse({
-            'success': True,
-            'reply': clean_reply,
-            'products': recommended_products,
-        })
-
+            'success': False,
+            'message': _('Fiko is with other customers. Try again in a minute.'),
+        }, status=429)
     except Exception:
         logger.exception('AI stylist request failed')
         return JsonResponse({
             'success': False,
-            'message': 'Stylist is unavailable right now. Please try again.'
-        }, status=500)
-    
+            'message': _('Fiko is away right now. Please try later.'),
+        }, status=502)
+
+    text, named = stylist.resolve(reply, products)
+    if not text:
+        logger.warning('AI stylist returned an empty reply')
+        return JsonResponse({'success': False, 'message': _('Something went wrong.')}, status=502)
+    return JsonResponse({
+        'success': True,
+        'reply': text,
+        'products': [{
+            'id': p.id,
+            'name': p.name,
+            'price': str(p.price),
+            'image': photo(p.image.url, 500) if p.image else None,
+            'url': p.get_absolute_url(),
+        } for p in named],
+        'look': _look(named),
+    })
+
+
+def _look(products):
+    """The jacket and hat among these products, on the studio model."""
+    jacket = next((p for p in products if fit_url(p, 'jacket')), None)
+    hat = next((p for p in products if fit_url(p, 'hat')), None)
+    if not jacket:
+        return None
+    query = f'?jacket={jacket.id}' + (f'&hat={hat.id}' if hat else '')
+    return {
+        'jacket': fit_url(jacket, 'jacket'),
+        'hat': fit_url(hat, 'hat') if hat else '',
+        'url': reverse('store:fitting_room') + query,
+    }
+
+
+@require_GET
+def fitting_room(request):
+    """Jackets and hats on the studio model, in any combination."""
+    def rack(kind):
+        pieces = Product.objects.filter(is_available=True).select_related('category').prefetch_related('variants')
+        return [
+            {'product': p, 'fit': fit_url(p, kind)}
+            for p in pieces.order_by('price') if fit_url(p, kind)
+        ]
+
+    def chosen(items, value):
+        return next((i for i in items if str(i['product'].id) == value), None)
+
+    jackets, hats = rack('jacket'), rack('hat')
+    return render(request, 'store/fitting_room.html', {
+        'jackets': jackets,
+        'hats': hats,
+        'jacket': chosen(jackets, request.GET.get('jacket')) or (jackets[0] if jackets else None),
+        'hat': chosen(hats, request.GET.get('hat')),
+    })
+
+
 def custom_404(request, exception):
     return render(request, 'store/404.html', status=404)
 

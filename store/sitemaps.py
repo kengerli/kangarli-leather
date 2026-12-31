@@ -45,6 +45,7 @@ class StaticViewSitemap(Sitemap):
             'store:leather_care',
             'store:contact',
             'store:ai_stylist',
+            'store:fitting_room',
         ]
 
     def location(self, name):

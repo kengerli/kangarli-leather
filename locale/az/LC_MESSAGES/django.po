@@ -779,3 +779,103 @@ msgstr "Anbarda cəmi %(stock)s ədəd var, hamısı səbətinizdədir."
 #, python-format
 msgid "\"%(name)s\" added to your bag."
 msgstr "\"%(name)s\" səbətə əlavə olundu."
+
+msgid "Fiko, the stylist"
+msgstr "Stilist Fiko"
+
+msgid "The look on our studio model"
+msgstr "Obraz studiya manekenimizdə"
+
+msgid "Try other combinations"
+msgstr "Başqa birləşmələri yoxlayın"
+
+msgid "What are you looking for?"
+msgstr "Nə axtarırsınız?"
+
+msgid ""
+"Fiko knows every piece in the shop. Tell him the occasion, the budget or the"
+" person it is for, in your own language."
+msgstr ""
+"Fiko mağazadakı hər məmulatı tanıyır. Ona münasibəti, büdcəni və ya kimin "
+"üçün axtardığınızı öz dilinizdə yazın."
+
+msgid "A gift for my father, up to 300 AZN"
+msgstr "Atama hədiyyə, 300 AZN-dək"
+
+msgid "A whole look with a leather jacket"
+msgstr "Dəri gödəkçə ilə tam obraz"
+
+msgid "A belt for a dark suit"
+msgstr "Tünd kostyum üçün kəmər"
+
+msgid "Boots that will last ten years"
+msgstr "On il geyiləcək çəkmə"
+
+msgid "Fiko is looking through the shop"
+msgstr "Fiko mağazaya baxır"
+
+msgid "Your message to Fiko"
+msgstr "Fikoya mesajınız"
+
+msgid "Write to Fiko"
+msgstr "Fikoya yazın"
+
+msgid "Send"
+msgstr "Göndər"
+
+msgid "Fiko is an AI and can be wrong. Prices and stock come from the shop."
+msgstr ""
+"Fiko süni intellektdir və səhv edə bilər. Qiymətlər və qalıq mağazadan "
+"götürülür."
+
+msgid "Start over"
+msgstr "Yenidən başla"
+
+msgid "Log in to talk to Fiko"
+msgstr "Fiko ilə yazışmaq üçün daxil olun"
+
+msgid "Fitting room"
+msgstr "Geyinib-baxma otağı"
+
+msgid "Studio model wearing"
+msgstr "Studiya manekeni geyinib"
+
+msgid ""
+"Pick a jacket, then a hat. The model is wearing our own product photos, so "
+"colour and texture are real; the exact fit depends on your size."
+msgstr ""
+"Əvvəl gödəkçə, sonra papaq seçin. Manekenin üzərində məhsulların öz "
+"fotolarıdır: rəng və faktura realdır, oturuşu isə ölçünüzdən asılıdır."
+
+msgid "Jackets"
+msgstr "Gödəkçələr"
+
+msgid "No hat"
+msgstr "Papaqsız"
+
+msgid "There is nothing to try on right now."
+msgstr "Hazırda geyinib baxmağa heç nə yoxdur."
+
+msgid "On our studio model"
+msgstr "Studiya manekenimizdə"
+
+msgid "See it on the model"
+msgstr "Manekendə baxın"
+
+msgid "In the fitting room, with any of our hats"
+msgstr "Geyinib-baxma otağında, istənilən papaqla"
+
+msgid "In the fitting room, with any of our jackets"
+msgstr "Geyinib-baxma otağında, istənilən gödəkçə ilə"
+
+msgid "Fiko is away right now. Please try later."
+msgstr "Fiko hazırda yerində deyil. Bir az sonra yoxlayın."
+
+msgid "Write a few words first."
+msgstr "Əvvəlcə bir neçə söz yazın."
+
+msgid "That is a little long. Try a shorter message."
+msgstr "Mesaj bir az uzundur. Daha qısa yazın."
+
+msgid "Fiko is with other customers. Try again in a minute."
+msgstr "Fiko başqa müştərilərlədir. Bir dəqiqədən sonra yoxlayın."

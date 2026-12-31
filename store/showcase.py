@@ -29,6 +29,34 @@ MACROS = {
     'shoe5_qnyfkc',
 }
 
+# Dressed on the studio model (static/store/fit/<name>.webp). Jackets are whole pictures,
+# hats are transparent layers for the top half of the same frame.
+FITTED = {
+    'jacket': {
+        'jacket10_jr0ji7',
+        'jacket11_fbxjnn',
+        'jacket12_CTmkpJ2_alkfxp',
+        'jacket13_d9epxk',
+        'jacket14_j5uccj',
+        'jacket15_yao0l1',
+        'jacket1_rotdnt',
+        'jacket3_ow7ppq',
+        'jacket8_gmjytk',
+        'jacket9_a1myp0',
+    },
+    'hat': {
+        'hat1_xccspa',
+        'hat2_qgou4u',
+        'hat3_zafppb',
+        'hat4_mifwvf',
+        'hat5_uev7pm',
+        'hat6_ykulhy',
+        'hat7_jqxkyq',
+        'hat8_rthpbp',
+        'hat9_vtau8d',
+    },
+}
+
 # Pieces with a fixed place on the homepage; a missing one hides its block.
 HOME_LEAD = 'crocodile-niloticus-brown-biker-jacket'
 HOME_PAIR = (
@@ -50,3 +78,8 @@ def cutout_url(product):
 def macro_url(product):
     name = _photo_name(product)
     return static(f'store/macro/{name}.webp') if name in MACROS else ''
+
+
+def fit_url(product, kind):
+    name = _photo_name(product)
+    return static(f'store/fit/{name}.webp') if name in FITTED[kind] else ''

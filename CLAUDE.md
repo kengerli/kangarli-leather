@@ -13,7 +13,7 @@ Context for Claude Code working in this repository. Read this before making chan
 - Fonts: Playfair Display (serif, headings) + Inter (sans, body) via Google Fonts CDN.
 - Stripe Checkout + Webhooks for payment.
 - Cloudinary for media storage.
-- Groq API (LLaMA 3.1) powers the "Fiko" AI stylist.
+- Groq API (`openai/gpt-oss-120b`) powers the "Fiko" AI stylist.
 - django-axes + django-ratelimit for auth/brute-force security.
 - WhiteNoise for static files. Deployed on Render (`render.yaml`, `build.sh`).
 - i18n: English / Azerbaijani / Russian (`locale/az`, `locale/ru`) — new user-facing strings need `{% trans %}` and adding to all three `.po` files.
@@ -54,7 +54,7 @@ Run the test command above after touching anything in `orders/`, `cart/`, or `st
 
 ## Current frontend
 
-Server-rendered Django templates + Bootstrap 5 grid/components. `store/static/store/css/atelier.css` (loaded last) holds the "dark atelier" look used on every page: near-black, large leather close-ups, Playfair 400, few words, no boxes or glow. Pages set `{% block main_class %}`: `site-full` (dark) or `site-full paper page` (bag, checkout, account, contact). `main.css` still carries the older markup of the care guide and Fiko.
+Server-rendered Django templates + Bootstrap 5 grid/components. `store/static/store/css/atelier.css` (loaded last) holds the "dark atelier" look used on every page: near-black, large leather close-ups, Playfair 400, few words, no boxes or glow. Pages set `{% block main_class %}`: `site-full` (dark) or `site-full paper page` (bag, checkout, account, contact). `main.css` still carries the older markup of the care guide.
 
 - `/` is the editorial homepage (`store:home`), `/shop/` is the catalog (`store:product_list`). Old `/?q=…` links redirect.
 - `store/showcase.py` lists hand-made cut-outs and close-ups, keyed by the cover photo's file name, and the pieces with a fixed place on the homepage.
@@ -67,8 +67,9 @@ No JS framework. Any new animation/interaction library (GSAP, AOS, etc.) should 
 ## Features already in the codebase worth knowing about before "adding" them again
 
 - **Favorites** (`store.Favorite`) already function as a wishlist — shown as a section in the account dashboard (`account/templates/account/dashboard.html#wishlist-section`), not yet a standalone page.
-- **Virtual Try-On** (`store/tryon.py`, `store/TRYON_SETUP.md`, models `TryOnRequest` / `MannequinTryOn`): pluggable backend via `TRYON_BACKEND=fashn|lightx`. Ships with placeholder mannequin silhouettes and no API key configured — currently produces mock output, not real try-on renders. See `TRYON_SETUP.md` for exact activation steps.
-- **AI Stylist "Fiko"** (`store/views.py: ai_stylist_api`, template `store/templates/store/ai_stylist.html`): Groq/LLaMA-backed. Already does budget extraction from free text, catalog grounding (only ever recommends real in-stock products via `[ID:n]` tags resolved server-side against the DB — never invents products/prices), 10-turn conversation history, multi-language replies. The backend logic is solid; the chat UI is the weaker, more generic part.
+- **Fitting room** (`store:fitting_room`, `store/static/store/fit/`, `FITTED` in `store/showcase.py`): our own product photos composed on the studio mannequin, no AI. Jackets are whole pictures, hats are transparent layers over the top half of the same 4:5 frame. Product pages of these pieces link to it, Fiko shows looks with it. A new jacket or hat needs a picture prepared by hand.
+- **AI try-on** (`store/tryon.py`, `store/TRYON_SETUP.md`, models `TryOnRequest` / `MannequinTryOn`): pluggable backend via `TRYON_BACKEND=fashn|lightx`, no API key configured. The product page offers it only when a real engine is set, and only for jackets without a fitting-room picture.
+- **AI Stylist "Fiko"** (`store/stylist.py`, view `ai_stylist_api`, `store/js/fiko.js`): the prompt carries every in-stock piece within the budget named anywhere in the conversation; the model answers with `[ID:n]` tags that are resolved against the DB, so it cannot invent products or prices. Groq retires models: `FALLBACK_MODELS` takes over, so keep that list current (https://console.groq.com/docs/deprecations).
 - **Stock alerts** (`store.StockAlert`) — back-in-stock email subscription, already wired.
 - **Sizes** (`store/sizes.py`) — per-category size logic (belts in cm, footwear/hats in their own scales).
 

@@ -1,0 +1,45 @@
+{% extends "store/base.html" %}
+{% load i18n static media_tags %}
+{% block title %}{% trans "Fitting room" %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full{% endblock %}
+
+{% block content %}
+{% if jacket %}
+<section class="fitting" id="fitting" data-stage="{% trans 'Studio model wearing' %}">
+    <div class="fit-stage">
+        <img id="fitJacket" src="{{ jacket.fit }}" width="1000" height="1250" alt="{% trans 'Studio model wearing' %}: {{ jacket.product.name }}{% if hat %}, {{ hat.product.name }}{% endif %}" fetchpriority="high">
+        <img id="fitHat" class="fit-hat" {% if hat %}src="{{ hat.fit }}"{% else %}hidden{% endif %} alt="">
+    </div>
+
+    <div class="fit-side">
+        <h1>{% trans "Fitting room" %}</h1>
+        <p class="quiet">{% trans "Pick a jacket, then a hat. The model is wearing our own product photos, so colour and texture are real; the exact fit depends on your size." %}</p>
+
+        <div class="fit-chosen" aria-live="polite">
+            <a class="row-line" data-line="jacket" href="{{ jacket.product.get_absolute_url }}"><span>{{ jacket.product.name }}</span><span>{{ jacket.product.price|floatformat:"0g" }} AZN</span></a>
+            <a class="row-line" data-line="hat" {% if hat %}href="{{ hat.product.get_absolute_url }}"{% else %}hidden{% endif %}><span>{{ hat.product.name }}</span><span>{{ hat.product.price|floatformat:"0g" }} AZN</span></a>
+        </div>
+
+        <h2>{% trans "Jackets" %}</h2>
+        <div class="fit-rack">
+            {% for i in jackets %}
+            <a href="?jacket={{ i.product.id }}{% if hat %}&amp;hat={{ hat.product.id }}{% endif %}" data-kind="jacket" data-id="{{ i.product.id }}" data-fit="{{ i.fit }}" data-name="{{ i.product.name }}" data-price="{{ i.product.price|floatformat:'0g' }} AZN" data-url="{{ i.product.get_absolute_url }}"{% if i.product.id == jacket.product.id %} aria-current="true"{% endif %}>
+                <img src="{{ i.product.image.url|photo:240 }}" alt="{{ i.product.name }}" loading="lazy"></a>
+            {% endfor %}
+        </div>
+
+        <h2>{% trans "Hats" %}</h2>
+        <div class="fit-rack">
+            <a class="fit-none" href="?jacket={{ jacket.product.id }}" data-kind="hat" data-id=""{% if not hat %} aria-current="true"{% endif %}>{% trans "No hat" %}</a>
+            {% for i in hats %}
+            <a href="?jacket={{ jacket.product.id }}&amp;hat={{ i.product.id }}" data-kind="hat" data-id="{{ i.product.id }}" data-fit="{{ i.fit }}" data-name="{{ i.product.name }}" data-price="{{ i.product.price|floatformat:'0g' }} AZN" data-url="{{ i.product.get_absolute_url }}"{% if i.product.id == hat.product.id %} aria-current="true"{% endif %}>
+                <img src="{{ i.product.image.url|photo:240 }}" alt="{{ i.product.name }}" loading="lazy"></a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<script src="{% static 'store/js/fitting.js' %}" defer></script>
+{% else %}
+<section class="wide page"><h1>{% trans "Fitting room" %}</h1><p class="quiet">{% trans "There is nothing to try on right now." %}</p></section>
+{% endif %}
+{% endblock %}

@@ -1208,3 +1208,96 @@ msgstr "В наличии только %(stock)s, и всё уже в вашей
 #, python-format
 msgid "\"%(name)s\" added to your bag."
 msgstr "«%(name)s» в вашей корзине."
+
+msgid "Fiko, the stylist"
+msgstr "Фико, стилист"
+
+msgid "The look on our studio model"
+msgstr "Образ на нашем манекене"
+
+msgid "Try other combinations"
+msgstr "Примерить другие сочетания"
+
+msgid "What are you looking for?"
+msgstr "Что вы ищете?"
+
+msgid ""
+"Fiko knows every piece in the shop. Tell him the occasion, the budget or the"
+" person it is for, in your own language."
+msgstr ""
+"Фико знает каждую вещь в магазине. Напишите ему на своём языке, какой повод,"
+" бюджет или для кого вы выбираете."
+
+msgid "A gift for my father, up to 300 AZN"
+msgstr "Подарок отцу, до 300 AZN"
+
+msgid "A whole look with a leather jacket"
+msgstr "Полный образ с кожаной курткой"
+
+msgid "A belt for a dark suit"
+msgstr "Ремень к тёмному костюму"
+
+msgid "Boots that will last ten years"
+msgstr "Сапоги, которые прослужат десять лет"
+
+msgid "Fiko is looking through the shop"
+msgstr "Фико смотрит, что есть в магазине"
+
+msgid "Your message to Fiko"
+msgstr "Ваше сообщение Фико"
+
+msgid "Write to Fiko"
+msgstr "Напишите Фико"
+
+msgid "Fiko is an AI and can be wrong. Prices and stock come from the shop."
+msgstr ""
+"Фико - это ИИ, он может ошибаться. Цены и наличие берутся из магазина."
+
+msgid "Log in to talk to Fiko"
+msgstr "Войдите, чтобы поговорить с Фико"
+
+msgid "Fitting room"
+msgstr "Примерочная"
+
+msgid "Studio model wearing"
+msgstr "На манекене"
+
+msgid ""
+"Pick a jacket, then a hat. The model is wearing our own product photos, so "
+"colour and texture are real; the exact fit depends on your size."
+msgstr ""
+"Выберите куртку, потом шляпу. На манекене фотографии самих вещей, поэтому "
+"цвет и фактура настоящие, а посадка зависит от вашего размера."
+
+msgid "Jackets"
+msgstr "Куртки"
+
+msgid "No hat"
+msgstr "Без шляпы"
+
+msgid "There is nothing to try on right now."
+msgstr "Сейчас примерить нечего."
+
+msgid "On our studio model"
+msgstr "На нашем манекене"
+
+msgid "See it on the model"
+msgstr "Посмотреть на манекене"
+
+msgid "In the fitting room, with any of our hats"
+msgstr "В примерочной, с любой нашей шляпой"
+
+msgid "In the fitting room, with any of our jackets"
+msgstr "В примерочной, с любой нашей курткой"
+
+msgid "Fiko is away right now. Please try later."
+msgstr "Фико сейчас нет на месте. Попробуйте позже."
+
+msgid "Write a few words first."
+msgstr "Сначала напишите пару слов."
+
+msgid "That is a little long. Try a shorter message."
+msgstr "Слишком длинно. Напишите короче."
+
+msgid "Fiko is with other customers. Try again in a minute."
+msgstr "Фико занят с другими покупателями. Попробуйте через минуту."

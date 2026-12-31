@@ -6,6 +6,7 @@ app_name = 'store'
 urlpatterns = [
     # ===== AI STYLIST =====
     path('stylist/', views.ai_stylist, name='ai_stylist'),
+    path('fitting-room/', views.fitting_room, name='fitting_room'),
     path('api/stylist/', views.ai_stylist_api, name='stylist_api'),
 
     # ===== LEATHER CARE =====

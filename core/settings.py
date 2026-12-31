@@ -275,8 +275,8 @@ STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET')
 
 # --- GROQ SETTINGS ---
 GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
-# 70B is dramatically better at following catalog facts than 8B
-GROQ_MODEL = os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')
+# If Groq retires this model, store/stylist.py moves on to the next one
+GROQ_MODEL = os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b')
 
 # --- EMAIL SETTINGS ---
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

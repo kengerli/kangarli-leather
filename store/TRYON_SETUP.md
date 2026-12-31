@@ -1,5 +1,9 @@
 # Virtual Try-On — switching to the real AI engine (FASHN)
 
+> Jackets and hats already have hand-made pictures in the fitting room (`/fitting-room/`).
+> This engine is only offered for jackets that have none, and only once a real
+> `TRYON_BACKEND` is set.
+
 The "on-model" preview is **cached per (product, mannequin)** — generated once,
 then served to every visitor. So a paid engine costs ~one generation per product,
 not per view. The engine is pluggable via `TRYON_BACKEND`.
