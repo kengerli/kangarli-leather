@@ -1,102 +1,157 @@
-/* The site's few movements. Loaded in <head> on purpose: `pagereveal` fires before
-   the first paint. Without this file, or with "reduce motion" on, pages just appear. */
+/* The site moves in one way: light falls on leather.
+   Without this file, or with "reduce motion" on, pages just appear. */
 (function () {
     'use strict';
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var PRODUCT = /\/product\/\d+\//;
 
-    /* ── From the catalog to the product page: the photo travels ──
-       The product page's photo stage is called "piece" in atelier.css. The photo that
-       was clicked takes the same name, and the browser moves one into the other. */
-    function name(img, value) { if (img) img.style.viewTransitionName = value; }
-    function clearNames() {
-        document.querySelectorAll('[data-travels]').forEach(function (img) {
-            name(img, '');
-            img.removeAttribute('data-travels');
-        });
-        name(document.getElementById('pgalleryStage'), '');
-    }
-    function travel(img) {
-        clearNames();
-        name(document.getElementById('pgalleryStage'), 'none');  // a name may appear only once
-        name(img, 'piece');
-        img.setAttribute('data-travels', '');
-    }
-    // White studio photos only look right over their paper background, so a catalog
-    // tile travels whole; a dark cut-out or a location shot travels by itself.
-    function carrier(link) {
-        return link.querySelector('.piece-photo') || link.querySelector('img');
-    }
-    function onScreen(img) {
-        var r = img.getBoundingClientRect();
-        return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
-    }
+    /* ── The lamp ──
+       The homepage close-up is lit in WebGL. The relief of the leather is read from the
+       photo itself, so a slow light catches the edge of every scale. It drifts on its
+       own and leans towards the pointer, the finger or the scroll. Without WebGL the
+       plain photo stays. */
+    var VERTEX = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    var FRAGMENT = [
+        'precision highp float;varying vec2 v;uniform sampler2D t;',
+        'uniform vec2 fit,shift,px,lamp;uniform float ratio,power;',
+        'float h(vec2 u){return dot(texture2D(t,u).rgb,vec3(.3,.59,.11));}',
+        'vec2 slope(vec2 u,float r){vec2 e=px*r;',
+        ' return vec2(h(u+vec2(e.x,0.))-h(u-vec2(e.x,0.)),h(u+vec2(0.,e.y))-h(u-vec2(0.,e.y)));}',
+        'void main(){',
+        ' vec2 u=vec2(v.x,1.-v.y)*fit+shift;vec3 c=texture2D(t,u).rgb;',
+        ' vec2 g=slope(u,1.5)*1.1+slope(u,4.)*1.5+slope(u,9.)*1.2;',
+        ' vec3 n=normalize(vec3(-g.x,g.y,.55));',
+        ' vec2 d=(lamp-v)*vec2(ratio,1.);float far=dot(d,d);',
+        ' vec3 l=normalize(vec3(d,.42));',
+        ' float pool=exp(-far*1.9);',
+        ' float lit=max(dot(n,l),0.);',
+        ' float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),26.);',
+        ' vec3 base=c*(.20+1.25*pool*lit);',
+        ' vec3 glint=vec3(1.,.86,.66)*shine*pool*(.05+.55*h(u));',
+        ' gl_FragColor=vec4((base+glint)*power,1.);}'
+    ].join('\n');
 
-    if (!still) {
-        document.addEventListener('click', function (e) {
-            if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            var link = e.target.closest && e.target.closest('a[href]');
-            if (!link) return;
-            var img = PRODUCT.test(link.pathname) && carrier(link);
-            if (img && onScreen(img)) travel(img); else clearNames();
-        });
+    function lamp() {
+        var hero = document.querySelector('[data-lamp]');
+        if (!hero || still) return;
+        var img = hero.querySelector('img');
+        var canvas = document.createElement('canvas');
+        var gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+        if (!gl) return;
 
-        window.addEventListener('pagereveal', function (e) {
-            var from = null;
+        function shader(type, source) {
+            var s = gl.createShader(type);
+            gl.shaderSource(s, source);
+            gl.compileShader(s);
+            return s;
+        }
+        var program = gl.createProgram();
+        gl.attachShader(program, shader(gl.VERTEX_SHADER, VERTEX));
+        gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAGMENT));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+        gl.useProgram(program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.bindAttribLocation(program, 0, 'p');
+        gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
+        var at = {};
+        ['fit', 'shift', 'px', 'lamp', 'ratio', 'power'].forEach(function (n) { at[n] = gl.getUniformLocation(program, n); });
+
+        var x = 0.12, y = 0.85, aim = null, aimed = 0, started = 0, last = 0, frame = 0, visible = true;
+
+        function size() {
+            var w = hero.clientWidth, h = hero.clientHeight, k = Math.min(window.devicePixelRatio || 1, 1.75);
+            canvas.width = Math.round(w * k);
+            canvas.height = Math.round(h * k);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            // same crop as object-fit: cover
+            var screen = w / h, photo = img.naturalWidth / img.naturalHeight;
+            var fx = Math.min(1, screen / photo), fy = Math.min(1, photo / screen);
+            gl.uniform2f(at.fit, fx, fy);
+            gl.uniform2f(at.shift, (1 - fx) / 2, (1 - fy) / 2);
+            gl.uniform1f(at.ratio, screen);
+        }
+        function draw(now) {
+            frame = 0;
+            if (!started) started = last = now;
+            var t = (now - started) / 1000, dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            // a slow sweep, never the same twice in a row
+            var tx = 0.5 + 0.36 * Math.sin(t * 0.31 - 1.2), ty = 0.56 + 0.2 * Math.sin(t * 0.23 + 1.4);
+            ty -= window.scrollY / hero.clientHeight * 0.5;
+            var pull = aim ? Math.max(0, 1 - Math.max(0, (now - aimed) / 1000 - 1.5) / 2.5) : 0;
+            if (pull) { tx += (aim[0] - tx) * pull; ty += (aim[1] - ty) * pull; }
+            var ease = 1 - Math.exp(-dt * 1.7);  // the lamp is heavy
+            x += (tx - x) * ease;
+            y += (ty - y) * ease;
+            var on = Math.min(1, t / 2.6);
+            gl.uniform2f(at.lamp, x, y);
+            gl.uniform1f(at.power, on * on * (3 - 2 * on));
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            ask();
+        }
+        function ask() { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw); }
+
+        function begin() {
             try {
-                from = sessionStorage.getItem('lastPiece');
-                if (PRODUCT.test(location.pathname)) sessionStorage.setItem('lastPiece', location.pathname);
-                else sessionStorage.removeItem('lastPiece');
-            } catch (_) { /* private mode */ }
-            clearNames();
-            if (!e.viewTransition || !from || PRODUCT.test(location.pathname)) return;
-            // Coming back: the photo returns to its place in the list.
-            var links = document.querySelectorAll('a[href="' + CSS.escape(from).replace(/\\/g, '') + '"]');
-            for (var i = 0; i < links.length; i++) {
-                var img = carrier(links[i]);
-                if (img && onScreen(img)) {
-                    travel(img);
-                    e.viewTransition.finished.then(clearNames, clearNames);
-                    break;
-                }
-            }
-        });
+                gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+            } catch (_) { return; }
+            gl.uniform2f(at.px, 1 / img.naturalWidth, 1 / img.naturalHeight);
+            canvas.setAttribute('aria-hidden', 'true');
+            img.after(canvas);
+            size();
+            window.addEventListener('resize', size);
+            hero.addEventListener('pointermove', function (e) {
+                var r = hero.getBoundingClientRect();
+                aim = [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
+                aimed = performance.now();
+            }, { passive: true });
+            new IntersectionObserver(function (entries) {
+                visible = entries[0].isIntersecting;
+                last = performance.now();
+                ask();
+            }).observe(hero);
+            document.addEventListener('visibilitychange', function () { last = performance.now(); ask(); });
+            canvas.addEventListener('webglcontextlost', function () { visible = false; canvas.remove(); });
+            ask();
+        }
+        if (img.complete && img.naturalWidth) begin(); else img.addEventListener('load', begin);
     }
 
-    /* ── Large photos open upwards once, when they come into view ── */
-    function openPhotos() {
+    /* ── Photos come out of the dark as they rise, and drift inside their frame ── */
+    function rise() {
         if (still) return;
-        var waiting = [].filter.call(document.querySelectorAll(
-            '.lead-piece img, .pair-item > img, .pair-flat, .maker > img, .recent .piece-photo, .story-photo > img, .person > img, .pd-macro'
-        ), function (el) { return el.getBoundingClientRect().top > window.innerHeight * 0.9; });
-        if (!waiting.length) return;
-        waiting.forEach(function (el) { el.classList.add('is-shut'); });
-
-        function open(el) {
-            var img = el.tagName === 'IMG' ? el : el.querySelector('img');
-            var done = false;
-            function go() { if (!done) { done = true; el.classList.add('is-opening'); el.classList.remove('is-shut'); } }
-            if (!img || img.complete) return go();
-            img.addEventListener('load', go);
-            img.addEventListener('error', go);
-            setTimeout(go, 1500);
-        }
-        var queued = false;
-        function look() {
-            queued = false;
-            waiting = waiting.filter(function (el) {
-                if (el.getBoundingClientRect().top > window.innerHeight * 0.86) return true;
-                open(el);
-                return false;
+        var items = [].map.call(document.querySelectorAll('.frame, .lead-piece a, .pair-flat'), function (el) {
+            return { el: el, img: el.querySelector('img'), drift: el.classList.contains('frame'), now: null };
+        }).filter(function (i) { return i.img; });
+        if (!items.length) return;
+        var frame = 0;
+        function step() {
+            frame = 0;
+            var H = window.innerHeight, moving = false;
+            items.forEach(function (i) {
+                var r = i.el.getBoundingClientRect();
+                if (r.bottom < -H * 0.3 || r.top > H * 1.3) { i.now = null; return; }
+                var goal = (r.top + r.height / 2 - H / 2) / (H / 2 + r.height / 2);  // 1 below, 0 centre, -1 above
+                var light = Math.max(0, Math.min(1, (H - r.top) / Math.min(r.height * 0.75, H * 0.62)));
+                if (i.now === null) i.now = [goal, light];
+                i.now[0] += (goal - i.now[0]) * 0.12;
+                i.now[1] += (light - i.now[1]) * 0.09;
+                if (Math.abs(goal - i.now[0]) + Math.abs(light - i.now[1]) > 0.002) moving = true;
+                i.img.style.opacity = (0.08 + 0.92 * i.now[1]).toFixed(3);
+                if (i.drift) i.img.style.transform = 'translate3d(0,' + (i.now[0] * -5).toFixed(2) + '%,0) scale(1.12)';
             });
-            if (!waiting.length) {
-                window.removeEventListener('scroll', ask);
-                window.removeEventListener('resize', ask);
-            }
+            if (moving) ask();
         }
-        function ask() { if (!queued) { queued = true; requestAnimationFrame(look); } }
+        function ask() { if (!frame) frame = requestAnimationFrame(step); }
         window.addEventListener('scroll', ask, { passive: true });
         window.addEventListener('resize', ask);
+        step();
     }
 
     /* ── Add to bag without leaving the page ── */
@@ -137,5 +192,5 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', function () { openPhotos(); bag(); });
+    document.addEventListener('DOMContentLoaded', function () { lamp(); rise(); bag(); });
 })();

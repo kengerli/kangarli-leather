@@ -59,7 +59,7 @@ Server-rendered Django templates + Bootstrap 5 grid/components. `store/static/st
 - `/` is the editorial homepage (`store:home`), `/shop/` is the catalog (`store:product_list`). Old `/?q=…` links redirect.
 - `store/showcase.py` lists hand-made cut-outs and close-ups, keyed by the cover photo's file name, and the pieces with a fixed place on the homepage.
 - Print product photos with `{{ image.url|photo:700 }}` (`media_tags`), so Cloudinary serves a resized version instead of a multi-megabyte original.
-- Motion lives in `store/js/motion.js` and the last section of `atelier.css`: slow hero, photos opening on scroll, the catalog photo travelling to the product page (cross-document view transitions), add to bag without a reload. All of it is off under "reduce motion". Keep it few and slow.
+- Motion lives in `store/js/motion.js` and the last section of `atelier.css`. One idea, light on leather: a WebGL lamp over the homepage close-up, photos in `.frame` coming out of the dark on scroll, pages dissolving. No wipes, flying tiles or bounces: the owner found those cheap. All of it is off under "reduce motion". Add to bag works without a reload.
 - Category names are translated with `{% trans c.name %}`: a new category needs its name in the `.po` files.
 
 No JS framework. Any new animation/interaction library (GSAP, AOS, etc.) should be CDN-loaded to match the existing pattern — don't introduce a Node build step unless it's explicitly agreed first, since Render's deploy (`build.sh`) has no Node stage today.

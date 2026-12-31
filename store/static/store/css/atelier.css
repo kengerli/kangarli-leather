@@ -126,7 +126,6 @@
 .lead-piece p { max-width: 38ch; margin-bottom: 26px; }
 .pair { display: grid; grid-template-columns: 5fr 6fr; gap: 9vw; align-items: end; padding-bottom: 180px; }
 .pair-item:first-child { margin-bottom: -90px; }
-.pair-item > img { display: block; width: 100%; }
 .pair-flat { display: grid; place-items: center; aspect-ratio: 1 / 1.05; background: var(--night-2); }
 .pair-flat img { width: 62%; }
 .index { display: grid; grid-template-columns: 7fr 5fr; gap: 80px; align-items: center; padding-top: 90px; padding-bottom: 180px; }
@@ -143,7 +142,8 @@
 .index-view .on-paper { background: var(--paper); }
 .index-view .on-paper img { width: 88%; mix-blend-mode: multiply; }
 .index-view .on-paper img.is-tall { width: 100%; height: 100%; max-height: none; object-fit: cover; mix-blend-mode: normal; filter: saturate(0.72) brightness(0.88); }
-.maker > img { display: block; width: 100%; height: min(86vh, 820px); object-fit: cover; object-position: 50% 6%; }
+.maker > .frame { height: min(86vh, 820px); }
+.maker .frame img { object-position: 50% 6%; }
 .maker-text { display: grid; grid-template-columns: 7fr 5fr; gap: 80px; padding-top: 56px; padding-bottom: 180px; }
 .maker-text p { max-width: 44ch; margin-bottom: 22px; }
 .site-full > .paper { padding: 130px 0; }
@@ -264,7 +264,7 @@
     .index { grid-template-columns: 1fr; padding-top: 20px; padding-bottom: 96px; }
     .index-view { display: none; }
     .index li a { font-size: 26px; padding: 13px 0; }
-    .maker > img { height: 62vh; }
+    .maker > .frame { height: 62vh; }
     .maker-text { grid-template-columns: 1fr; gap: 20px; padding-top: 32px; padding-bottom: 96px; }
     .site-full > .paper { padding: 80px 0; }
     .paper-head { margin-bottom: 36px; }
@@ -368,14 +368,13 @@ body:has(.site-main) { background: var(--paper); }
 .story h2 { max-width: 17em; }
 .story p { max-width: 46ch; margin-bottom: 22px; }
 .story-photo { align-items: center; padding-top: 0; }
-.story-photo img { width: 100%; }
 .story-photo h2 { margin-bottom: 22px; }
 .story:last-child { padding-top: 0; }
 .makers-head { padding-top: 96px; padding-bottom: 96px; }
 .makers-head p { max-width: 46ch; margin: 22px 0 0; }
 .person { display: grid; grid-template-columns: 5fr 5fr; gap: 9vw; align-items: center; padding-bottom: 130px; scroll-margin-top: 30px; }
 .person:nth-of-type(even) > :first-child { order: 2; }
-.person > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.person > .frame { aspect-ratio: 4 / 5; }
 .person-letter { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--night-2); font: 400 120px/1 var(--font-display); color: var(--chalk-2); }
 .person h2 { margin-bottom: 10px; }
 .person p { max-width: 46ch; }
@@ -415,32 +414,24 @@ body:has(.site-main) { background: var(--paper); }
 }
 
 /* ============================================================
-   MOTION: few, slow, and off when the visitor asks for less.
+   MOTION: one idea, light on leather. Off when the visitor asks for less.
    The script side is store/js/motion.js.
    ============================================================ */
+.frame { display: block; overflow: hidden; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
-
-    .hero img { animation: settle 3.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .hero-text { animation: surface 1.4s 0.35s ease-out both; }
-
-    .is-shut { clip-path: inset(100% 0 0 0); }
-    .is-opening { clip-path: inset(0); transition: clip-path 1.3s cubic-bezier(0.22, 1, 0.36, 1); }
-
+    .hero-text { animation: surface 1.8s 1.1s ease-out both; }
+    .hero-low img { animation: surface 2.2s ease-out both; }
     .buy-bar .solid { transition: opacity 0.22s, color 0.22s; }
     .is-new { animation: surface 0.9s ease-out; }
 }
 .buy-bar .solid.is-turning { color: transparent !important; }
-@keyframes settle { from { transform: scale(1.09); } }
 @keyframes surface { from { opacity: 0; } }
 
-.pgallery-stage { view-transition-name: piece; }
-.piece-photo[data-travels] { background: var(--paper); }
-::view-transition { pointer-events: none; }
-/* The new picture fades in over the old one. The default cross-fade adds the two
+/* Pages dissolve into each other. The default cross-fade adds the two pictures
    together, which flashes white between a light and a dark page. */
-::view-transition-old(*) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(*) { animation: surface 0.4s ease both; mix-blend-mode: normal; }
-::view-transition-group(root) { animation-duration: 0.4s; }
-::view-transition-group(piece) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-::view-transition-old(piece), ::view-transition-new(piece) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: surface 0.5s ease both; mix-blend-mode: normal; }
