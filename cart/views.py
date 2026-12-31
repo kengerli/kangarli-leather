@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.http import JsonResponse
 
 from store.models import Product
 from core.http import safe_referer
@@ -21,6 +23,7 @@ def cart_add(request, product_id):
         if product.is_engravable:
             engraving = request.POST.get('engraving', '').strip()[:15]
 
+        pieces_before = len(cart)
         actual_quantity = cart.add(
             product=product,
             quantity=requested_quantity,
@@ -32,28 +35,31 @@ def cart_add(request, product_id):
         variant_stock = product.sellable_stock(cd['size'])
 
         if actual_quantity == 0:
-            messages.error(
-                request,
-                f'"{product.name}" (size {cd["size"]}) is out of stock.'
-            )
+            level, text = messages.ERROR, _('"%(name)s" (size %(size)s) is out of stock.') % {
+                'name': product.name, 'size': cd['size'],
+            }
+        elif cd['override'] and actual_quantity < requested_quantity:
+            level, text = messages.WARNING, _(
+                'Only %(stock)s available. Quantity set to %(quantity)s.'
+            ) % {'stock': variant_stock, 'quantity': actual_quantity}
         elif cd['override']:
-            if actual_quantity < requested_quantity:
-                messages.warning(
-                    request,
-                    f'Only {variant_stock} piece(s) available. '
-                    f'Quantity set to {actual_quantity}.'
-                )
-            else:
-                messages.info(request, f'Quantity updated for "{product.name}".')
+            level, text = messages.INFO, _('Quantity updated for "%(name)s".') % {'name': product.name}
+        elif len(cart) - pieces_before < requested_quantity:
+            level, text = messages.WARNING, _(
+                'Only %(stock)s in stock. Your bag holds all of them.'
+            ) % {'stock': variant_stock}
         else:
-            if actual_quantity < requested_quantity:
-                messages.warning(
-                    request,
-                    f'Only {variant_stock} piece(s) in stock. '
-                    f'Added maximum available quantity.'
-                )
-            else:
-                messages.success(request, f'"{product.name}" added to your cart.')
+            level, text = messages.SUCCESS, _('"%(name)s" added to your bag.') % {'name': product.name}
+
+        # The product page adds without a reload and shows the note next to the button.
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            added = level == messages.SUCCESS
+            return JsonResponse({
+                'added': added,
+                'note': '' if added else text,
+                'count': len(cart),
+            })
+        messages.add_message(request, level, text)
 
     return redirect(safe_referer(request, 'cart:cart_detail'))
 

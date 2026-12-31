@@ -135,3 +135,31 @@ class StaticPhotoFormatTests(SimpleTestCase):
             if path.suffix.lower() in formats:
                 with Image.open(path) as image:
                     self.assertEqual(image.format, formats[path.suffix.lower()], path.name)
+
+
+class AddWithoutReloadTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Belts", slug="belts")
+        artisan = Artisan.objects.create(name="Ali", slug="ali", region="Baku")
+        self.product = Product.objects.create(
+            category=category, artisan=artisan, name="Belt", slug="belt", price=100, size_type="belts",
+        )
+        ProductVariant.objects.update_or_create(product=self.product, size="90", defaults={"stock": 2})
+
+    def add(self, **extra):
+        return self.client.post(
+            reverse("cart:cart_add", args=[self.product.id]),
+            {"size": "90", "quantity": 1, "override": "False"}, **extra,
+        )
+
+    def test_answers_json_and_keeps_the_stock_cap(self):
+        ajax = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        self.assertEqual(self.add(**ajax).json(), {"added": True, "note": "", "count": 1})
+        self.add(**ajax)
+        third = self.add(**ajax).json()
+        self.assertFalse(third["added"])
+        self.assertTrue(third["note"])
+        self.assertEqual(third["count"], 2)
+
+    def test_plain_form_post_still_redirects(self):
+        self.assertEqual(self.add().status_code, 302)

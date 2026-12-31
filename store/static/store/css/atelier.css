@@ -149,7 +149,6 @@
 .site-full > .paper { padding: 130px 0; }
 .paper-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 64px; }
 .recent { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
-.recent img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
 
 /* ── CATALOG (cards are shared with the wishlist) ── */
 .shop { min-height: 80vh; padding: 72px 0 130px; }
@@ -219,6 +218,8 @@
 .qty .form-select { width: 72px; padding: 6px 28px 6px 0; border: 0; border-bottom: 1px solid var(--night-line); border-radius: 0; color: var(--chalk); font-size: 16px; background-color: transparent; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 5px 5px; background-position: right 9px center, right 4px center; }
 .qty option { color: #1a1613; }
 .buy-bar { margin-bottom: 18px; }
+.buy-note { margin: 0; }
+.buy-note:not(:empty) { margin-bottom: 18px; }
 .buy-text { margin: 30px 0; }
 .fold, .tryon-box { border-top: 1px solid var(--night-line); }
 .buy form .fold { border-bottom: 1px solid var(--night-line); margin-bottom: 26px; padding-bottom: 4px; }
@@ -412,3 +413,34 @@ body:has(.site-main) { background: var(--paper); }
     .makers-head { padding-top: 56px; padding-bottom: 56px; }
     .person:nth-of-type(even) > :first-child { order: 0; }
 }
+
+/* ============================================================
+   MOTION: few, slow, and off when the visitor asks for less.
+   The script side is store/js/motion.js.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    .hero img { animation: settle 3.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .hero-text { animation: surface 1.4s 0.35s ease-out both; }
+
+    .is-shut { clip-path: inset(100% 0 0 0); }
+    .is-opening { clip-path: inset(0); transition: clip-path 1.3s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .buy-bar .solid { transition: opacity 0.22s, color 0.22s; }
+    .is-new { animation: surface 0.9s ease-out; }
+}
+.buy-bar .solid.is-turning { color: transparent !important; }
+@keyframes settle { from { transform: scale(1.09); } }
+@keyframes surface { from { opacity: 0; } }
+
+.pgallery-stage { view-transition-name: piece; }
+.piece-photo[data-travels] { background: var(--paper); }
+::view-transition { pointer-events: none; }
+/* The new picture fades in over the old one. The default cross-fade adds the two
+   together, which flashes white between a light and a dark page. */
+::view-transition-old(*) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(*) { animation: surface 0.4s ease both; mix-blend-mode: normal; }
+::view-transition-group(root) { animation-duration: 0.4s; }
+::view-transition-group(piece) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(piece), ::view-transition-new(piece) { width: 100%; height: 100%; object-fit: cover; }

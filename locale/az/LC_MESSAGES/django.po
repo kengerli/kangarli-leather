@@ -756,3 +756,26 @@ msgstr "Xəta baş verdi."
 
 msgid "Connection error. Please try again."
 msgstr "Bağlantı xətası. Yenidən cəhd edin."
+
+msgid "Added to your bag"
+msgstr "Səbətə əlavə olundu"
+
+#, python-format
+msgid "\"%(name)s\" (size %(size)s) is out of stock."
+msgstr "\"%(name)s\" (ölçü %(size)s) bitib."
+
+#, python-format
+msgid "Only %(stock)s available. Quantity set to %(quantity)s."
+msgstr "Cəmi %(stock)s ədəd var. Say: %(quantity)s."
+
+#, python-format
+msgid "Quantity updated for \"%(name)s\"."
+msgstr "\"%(name)s\" üçün say yeniləndi."
+
+#, python-format
+msgid "Only %(stock)s in stock. Your bag holds all of them."
+msgstr "Anbarda cəmi %(stock)s ədəd var, hamısı səbətinizdədir."
+
+#, python-format
+msgid "\"%(name)s\" added to your bag."
+msgstr "\"%(name)s\" səbətə əlavə olundu."

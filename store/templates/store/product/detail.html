@@ -103,7 +103,8 @@
                 </details>
                 {% endif %}
 
-                <div class="buy-bar"><button type="submit" class="solid">{% trans "Add to bag" %}</button></div>
+                <div class="buy-bar"><button type="submit" class="solid" data-added="{% trans 'Added to your bag' %}" data-failed="{% trans 'Connection error. Please try again.' %}">{% trans "Add to bag" %}</button></div>
+                <p class="buy-note quiet" role="status"></p>
 
                 {% if request.user.is_authenticated %}
                 <button type="submit" formaction="{% url 'store:toggle_favorite' product.id %}" formnovalidate class="line-link">{% if is_favorite %}{% trans "Saved to Wishlist" %}{% else %}{% trans "Add to Wishlist" %}{% endif %}</button>
