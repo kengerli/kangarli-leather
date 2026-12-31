@@ -1,163 +1,56 @@
 {% extends "store/base.html" %}
 {% load i18n %}
 
-{% block title %}My Orders - Kangarli Leather{% endblock %}
+{% block title %}{% trans "Order History" %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
+<div class="wide">
+    <header class="shop-head"><h1>{% trans "Order History" %}</h1></header>
+    {% include "account/_nav.html" with tab="orders" %}
 
-<div class="container py-4" style="min-height: 75vh;">
-    <header class="page-head" data-reveal>
-        <span class="eyebrow">{% trans "Your account" %}</span>
-        <h1 class="page-head-title">{% trans "Order History" %}</h1>
-        <div class="page-head-rule"></div>
-    </header>
+    {% for order in orders %}
+    <article class="order">
+        <header>
+            <h2>{% trans "Order" %} #{{ order.id }}</h2>
+            <p class="quiet">{{ order.created|date:"j E Y, H:i" }}</p>
+            <p>{% if order.paid %}{% trans "Paid" %}{% else %}{% trans "Awaiting Payment" %}{% endif %}</p>
+            {% if order.paid %}<a href="{% url 'orders:order_certificate' order.id %}" class="line-link">{% trans "Certificate" %}</a>{% endif %}
+        </header>
+        <div>
+            {% for item in order.items.all %}
+            <p class="row-line">
+                <span>{{ item.product.name }}<span class="quiet">{% trans "Quantity:" %} {{ item.quantity }}{% if item.size != 'Standard' %}, {% trans "Size:" %} {{ item.size }}{% endif %}{% if item.engraving %}, {% trans "Engraved:" %} “{{ item.engraving }}”{% endif %}</span></span>
+                <span>{{ item.get_cost|floatformat:"-2g" }} AZN</span>
+            </p>
+            {% endfor %}
+            <p class="row-line row-total"><span>{% trans "Total" %}</span><span>{{ order.get_total_with_delivery|floatformat:"-2g" }} AZN</span></p>
 
-    {% if orders %}
-        <div class="row justify-content-center">
-            <div class="col-lg-9">
-                {% for order in orders %}
-                    <div class="order-card p-4 mb-4">
-                        
-                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-4">
-                            <div>
-                                <h5 class="fw-bold mb-1" style="color: #3e2723;">{% trans "Order" %} #{{ order.id }}</h5>
-                                <span class="text-muted small">{% trans "Placed on" %} {{ order.created|date:"d M Y, H:i" }}</span>
-                            </div>
-                            <div class="mt-2 mt-md-0 d-flex align-items-center gap-3 flex-wrap">
-                                <span class="fw-bold text-dark">{{ order.get_total_with_delivery|floatformat:"-2g" }} AZN</span>
-                                {% if order.paid %}
-                                    <span class="status-badge badge-paid"><i class="bi bi-shield-check me-1"></i> {% trans "Paid" %}</span>
-                                    <a href="{% url 'orders:order_certificate' order.id %}"
-                                       class="text-decoration-none fw-bold"
-                                       style="font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: #8d6e63;">
-                                        <i class="bi bi-patch-check me-1"></i>{% trans "Certificate" %}
-                                    </a>
-                                {% else %}
-                                    <span class="status-badge badge-unpaid"><i class="bi bi-credit-card me-1"></i> {% trans "Awaiting Payment" %}</span>
-                                {% endif %}
-                            </div>
-                        </div>
+            {% if order.paid %}{% with stage=order.ship_stage|default:0 %}
+            <ol class="stages">
+                <li{% if stage >= 1 %} class="is-done"{% endif %}>{% trans "Confirmed" %}</li>
+                <li{% if stage >= 2 %} class="is-done"{% endif %}>{% trans "Atelier" %}</li>
+                <li{% if stage >= 3 %} class="is-done"{% endif %}>{% trans "Shipped" %}</li>
+                <li{% if stage >= 4 %} class="is-done"{% endif %}>{% trans "Delivered" %}</li>
+            </ol>
+            {% endwith %}{% endif %}
 
-                        <div class="row">
-                            <div class="col-md-6 border-end-md mb-4 mb-md-0" style="border-color: #eaddcf !important;">
-                                <p class="small text-uppercase fw-bold text-muted mb-2">{% trans "Items Ordered" %}</p>
-                                {% for item in order.items.all %}
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="text-dark" style="font-size: 0.95rem;">
-                                            {{ item.product.name }}
-                                            <span class="text-muted small">x{{ item.quantity }} ({% trans "Size:" %} {{ item.size }})</span>
-                                            {% if item.engraving %}<span class="d-block small" style="color: #8d6e63;"><i class="bi bi-vector-pen me-1"></i>{% trans "Engraved:" %} "{{ item.engraving }}"</span>{% endif %}
-                                        </span>
-                                        <span class="text-muted small">{{ item.get_cost }} AZN</span>
-                                    </div>
-                                {% endfor %}
-                                
-                                <div class="mt-4 pt-2 border-top" style="border-color: #f1ebe4 !important;">
-                                    <p class="small text-uppercase fw-bold text-muted mb-1">{% trans "Shipping Address" %}</p>
-                                    <p class="small mb-0 text-dark opacity-75">
-                                        {{ order.first_name }} {{ order.last_name }}<br>
-                                        {{ order.address }}, {{ order.city }}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 d-flex flex-column justify-content-between ps-md-4">
-                                <div>
-                                    {% if order.status != 'delivered' %}
-                                    <p class="small text-uppercase fw-bold text-muted mb-2">{% trans "Estimated Delivery" %}</p>
-                                    <h6 class="fw-bold mb-3" style="color: #906456;">
-                                        {{ order.estimated_delivery|date:"d F Y" }} ({% trans "Express Courier" %})
-                                    </h6>
-                                    {% endif %}
-                                    {% if order.tracking_number %}
-                                    <p class="small text-uppercase fw-bold text-muted mb-1">{% trans "Tracking Number" %}</p>
-                                    <p class="fw-bold mb-3" style="color: #2e1f1a; font-family: monospace; letter-spacing: 1px;">
-                                        <i class="bi bi-upc-scan me-1"></i>{{ order.tracking_number }}
-                                    </p>
-                                    {% endif %}
-                                </div>
-
-                                <div>
-                                    <p class="small text-uppercase fw-bold text-muted mb-1">
-                                        {% trans "Status:" %} <span style="color: #2e1f1a;">{{ order.get_status_display }}</span>
-                                    </p>
-                                    <div class="tracking-line">
-                                        <div class="tracking-progress" id="progress-{{ order.id }}"
-                                            data-stage="{{ order.ship_stage|default:0 }}"></div>
-
-                                        <div class="step {% if order.ship_stage >= 1 %}active{% endif %}">
-                                            <div class="dot"><i class="bi bi-wallet2"></i></div>
-                                            <span>{% trans "Confirmed" %}</span>
-                                        </div>
-                                        <div class="step {% if order.ship_stage >= 2 %}active{% endif %}">
-                                            <div class="dot"><i class="bi bi-hammer"></i></div>
-                                            <span>{% trans "Atelier" %}</span>
-                                        </div>
-                                        <div class="step {% if order.ship_stage >= 3 %}active{% endif %}">
-                                            <div class="dot"><i class="bi bi-truck"></i></div>
-                                            <span>{% trans "Shipped" %}</span>
-                                        </div>
-                                        <div class="step {% if order.ship_stage >= 4 %}active{% endif %}">
-                                            <div class="dot"><i class="bi bi-house-door"></i></div>
-                                            <span>{% trans "Delivered" %}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                            </div>
-                        </div>
-
-                    </div>
-                {% endfor %}
-
-                <!-- Pagination -->
-                {% if orders.has_other_pages %}
-                <div class="d-flex justify-content-center mt-5">
-                    <nav>
-                        <ul class="pagination pagination-sm m-0">
-                            {% if orders.has_previous %}
-                                <li class="page-item">
-                                    <a class="page-link rounded-0 border-dark text-dark" href="?page={{ orders.previous_page_number }}">&laquo;</a>
-                                </li>
-                            {% else %}
-                                <li class="page-item disabled">
-                                    <span class="page-link rounded-0 border-secondary text-muted">&laquo;</span>
-                                </li>
-                            {% endif %}
-
-                            {% for i in orders.paginator.page_range %}
-                                {% if orders.number == i %}
-                                    <li class="page-item active">
-                                        <span class="page-link rounded-0" style="background-color: #2e1f1a; border-color: #2e1f1a;">{{ i }}</span>
-                                    </li>
-                                {% else %}
-                                    <li class="page-item">
-                                        <a class="page-link rounded-0 border-dark text-dark" href="?page={{ i }}">{{ i }}</a>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-
-                            {% if orders.has_next %}
-                                <li class="page-item">
-                                    <a class="page-link rounded-0 border-dark text-dark" href="?page={{ orders.next_page_number }}">&raquo;</a>
-                                </li>
-                            {% else %}
-                                <li class="page-item disabled">
-                                    <span class="page-link rounded-0 border-secondary text-muted">&raquo;</span>
-                                </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-                {% endif %}
-            </div>
+            <p class="quiet">
+                {{ order.first_name }} {{ order.last_name }}, {{ order.address }}, {{ order.city }}
+                {% if order.paid and order.status != 'delivered' %}<br>{% trans "Estimated Delivery" %}: {{ order.estimated_delivery|date:"j E Y" }}{% endif %}
+                {% if order.tracking_number %}<br>{% trans "Tracking Number" %}: {{ order.tracking_number }}{% endif %}
+            </p>
         </div>
-    {% else %}
-        <div class="text-center py-5">
-            <i class="bi bi-journal-text text-muted mb-3" style="font-size: 3rem;"></i>
-            <p class="text-muted">You haven't placed any orders yet.</p>
-            <a href="{% url 'store:product_list' %}" class="btn btn-sm btn-outline-dark mt-2">Explore Collection</a>
-        </div>
+    </article>
+    {% empty %}
+    <p class="quiet">{% trans "You haven't placed any orders yet." %}</p>
+    <a href="{% url 'store:product_list' %}" class="line-link">{% trans "See the collection" %}</a>
+    {% endfor %}
+
+    {% if orders.has_other_pages %}
+    <nav class="shop-cats" aria-label="{% trans 'Pages' %}">
+        {% for i in orders.paginator.page_range %}<a href="?page={{ i }}"{% if orders.number == i %} aria-current="page"{% endif %}>{{ i }}</a>{% endfor %}
+    </nav>
     {% endif %}
 </div>
 {% endblock %}

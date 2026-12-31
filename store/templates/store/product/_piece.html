@@ -1,0 +1,15 @@
+{% load i18n media_tags %}
+<a href="{% url 'store:product_detail' product.id product.slug %}">
+    <span class="piece-photo{% if product.is_sold_out %} is-soldout{% endif %}">
+    {% if product.image %}
+        <img src="{{ product.image.url|photo:700 }}" alt="{{ product.name }}" loading="lazy">
+        {% with alt_img=product.gallery.all|first %}
+            {% if alt_img %}<img class="piece-alt" src="{{ alt_img.image.url|photo:700 }}" alt="" loading="lazy">{% endif %}
+        {% endwith %}
+    {% endif %}
+    </span>
+    <span class="cap">
+        <span>{{ product.name }}</span>
+        <span class="quiet">{% if product.is_sold_out %}{% trans "Sold Out" %}{% else %}{{ product.price|floatformat:"-2g" }} AZN{% endif %}</span>
+    </span>
+</a>

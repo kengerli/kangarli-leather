@@ -38,6 +38,7 @@ class StaticViewSitemap(Sitemap):
 
     def items(self):
         return [
+            'store:home',
             'store:product_list',
             'store:about',
             'store:maison',

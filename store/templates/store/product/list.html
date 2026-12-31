@@ -1,260 +1,58 @@
 {% extends "store/base.html" %}
 {% load i18n %}
-{% load static %}
 
-{% block title %}
-    {% if category %}{{ category.name }} - Kangarli Leather{% else %}All Products - Kangarli Leather{% endif %}
-{% endblock %}
+{% block title %}{% if category %}{% trans category.name %}{% else %}{% trans "Shop" %}{% endif %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper shop{% endblock %}
 
 {% block content %}
-
-{% if show_home %}
-<!-- HERO: full-bleed editorial statement, homepage only -->
-<section class="home-hero">
-    <div class="home-hero-copy">
-        <span class="eyebrow" data-reveal>{% trans "Handcrafted in Azerbaijan" %}</span>
-        <h1 class="home-hero-title" data-reveal style="--reveal-delay: 0.08s;">
-            {% trans "Leather with a" %}<br><em>{% trans "long memory." %}</em>
-        </h1>
-        <p class="home-hero-sub" data-reveal style="--reveal-delay: 0.16s;">
-            {% trans "Belts, bags and boots cut, stitched and finished by hand in the Kangarli atelier — made to age beautifully and last generations." %}
-        </p>
-        <div class="home-hero-actions" data-reveal style="--reveal-delay: 0.24s;">
-            <a href="#productGrid" class="btn-editorial">{% trans "Explore the collection" %}</a>
-            <a href="{% url 'store:maison' %}" class="link-underline">{% trans "Meet the makers" %}</a>
-        </div>
-    </div>
-    <div class="home-hero-media">
-        <img src="{% static 'about_us_photo2.jpg' %}" alt="{% trans 'Handcrafted leather satchel from the Kangarli atelier' %}" fetchpriority="high">
-    </div>
-</section>
-
-<!-- PROMISES: one saddle-stitched line of facts -->
-<ul class="home-promises">
-    <li><strong>{% trans "Stitched by hand" %}</strong><span>{% trans "in our Baku atelier" %}</span></li>
-    <li><strong>{% trans "Certificate" %}</strong><span>{% trans "of authenticity with every order" %}</span></li>
-    <li><strong>{% trans "Free delivery" %}</strong><span>{% trans "on orders over 500 AZN" %}</span></li>
-</ul>
-
-{% if featured_categories|length > 1 %}
-<!-- CATEGORIES: chosen by the hide -->
-<section class="home-hides">
-    <header class="home-hides-head">
-        <span class="eyebrow">{% trans "Shop by craft" %}</span>
-        <h2>{% trans "Start with the hide" %}</h2>
+<div class="wide">
+    <header class="shop-head">
+        <h1>{% if search_query %}&ldquo;{{ search_query }}&rdquo;{% elif category %}{% trans category.name %}{% else %}{% trans "Every piece" %}{% endif %}</h1>
+        <p class="quiet">{% blocktrans count counter=products.paginator.count %}{{ counter }} piece{% plural %}{{ counter }} pieces{% endblocktrans %}</p>
     </header>
-    <div class="home-hides-grid">
-        {% for c in featured_categories %}
-        <a href="{% url 'store:product_list_by_category' c.slug %}" class="hide-tile hide-tile-{{ forloop.counter }}">
-            <span class="hide-tile-name">{{ c.name }}</span>
-            <span class="hide-tile-count">{% blocktrans count counter=c.piece_count %}{{ counter }} piece{% plural %}{{ counter }} pieces{% endblocktrans %}</span>
-        </a>
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
-{% endif %}
 
-<!-- Кнопка Filters — только на мобиле -->
-<div class="d-md-none mb-3">
-    <button class="btn w-100 mobile-filter-btn" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSidebar" aria-expanded="false">
-        <i class="bi bi-sliders me-2"></i>{% trans "Filters & Categories" %}
-    </button>
-</div>
-
-<div class="row mt-4">
-
-    <!-- Sidebar: на мобиле скрыт в collapse, на десктопе всегда виден -->
-    <div class="col-md-3 col-xl-2 d-none d-md-block" id="desktopSidebar">
-    <div class="sidebar-sticky">
-        
-        <!-- Categories -->
-        <div class="sidebar-section mb-4">
-            <p class="sidebar-label">{% trans "Categories" %}</p>
-            <ul class="list-unstyled mb-0">
-                <li>
-                    <a href="{% url 'store:product_list' %}" 
-                       class="sidebar-link {% if not category %}sidebar-link-active{% endif %}">
-                        {% trans "All Products" %}
-                    </a>
-                </li>
-                {% for c in categories %}
-                    {% if not c.parent %}
-                        <li>
-                            <a href="#collapse-{{ c.id }}" 
-                               data-bs-toggle="collapse" 
-                               role="button"
-                               aria-expanded="{% if category.parent == c or category == c %}true{% else %}false{% endif %}"
-                               class="sidebar-link d-flex justify-content-between align-items-center">
-                                {{ c.name }}
-                                <i class="bi bi-chevron-down sidebar-chevron"></i>
-                            </a>
-                            <div id="collapse-{{ c.id }}" 
-                                 class="collapse {% if category.parent == c or category == c %}show{% endif %}">
-                                {% for child in c.children.all %}
-                                    <a href="{% url 'store:product_list_by_category' child.slug %}" 
-                                       class="sidebar-link sidebar-child {% if category.slug == child.slug %}sidebar-link-active{% endif %}">
-                                        {{ child.name }}
-                                    </a>
-                                {% endfor %}
-                                {% if not c.children.all %}
-                                    <a href="{% url 'store:product_list_by_category' c.slug %}" 
-                                       class="sidebar-link sidebar-child {% if category.slug == c.slug %}sidebar-link-active{% endif %}">
-                                        All {{ c.name }}
-                                    </a>
-                                {% endif %}
-                            </div>
-                        </li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        </div>
-
-        <!-- Divider -->
-        <div style="height: 1px; background: #e8ddd4; margin-bottom: 24px;"></div>
-
-        <!-- Sort & Filter -->
-        <div class="sidebar-section">
-            <p class="sidebar-label">{% trans "Sort & Filter" %}</p>
-            <form method="get" action="">
-                <div class="mb-3">
-                    <label class="sidebar-field-label">{% trans "Sort By" %}</label>
-                    <select name="sort_by" class="sidebar-select">
+    <div class="shop-bar">
+        <nav class="shop-cats" aria-label="{% trans 'Categories' %}">
+            <a href="{% url 'store:product_list' %}"{% if not category %} aria-current="page"{% endif %}>{% trans "All" %}</a>
+            {% for c in categories %}
+            <a href="{% url 'store:product_list_by_category' c.slug %}"{% if category.slug == c.slug %} aria-current="page"{% endif %}>{% trans c.name %}</a>
+            {% endfor %}
+        </nav>
+        <details class="shop-filter"{% if request.GET.min_price or request.GET.max_price or request.GET.sort_by %} open{% endif %}>
+            <summary>{% trans "Sort & Filter" %}</summary>
+            <form method="get">
+                {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                <label>{% trans "Sort By" %}
+                    <select name="sort_by">
                         <option value="">{% trans "Default (Newest)" %}</option>
                         <option value="price_asc" {% if request.GET.sort_by == 'price_asc' %}selected{% endif %}>{% trans "Price: Low to High" %}</option>
                         <option value="price_desc" {% if request.GET.sort_by == 'price_desc' %}selected{% endif %}>{% trans "Price: High to Low" %}</option>
                     </select>
-                </div>
-                <div class="mb-4">
-                    <label class="sidebar-field-label">{% trans "Price Range" %}</label>
-                    <div class="d-flex gap-2">
-                        <input type="number" name="min_price" 
-                               class="sidebar-input" 
-                               placeholder="Min" 
-                               value="{{ request.GET.min_price }}">
-                        <input type="number" name="max_price" 
-                               class="sidebar-input" 
-                               placeholder="Max" 
-                               value="{{ request.GET.max_price }}">
-                    </div>
-                </div>
-                <button type="submit" class="sidebar-btn-apply">{% trans "Apply Filters" %}</button>
+                </label>
+                <label>{% trans "From, AZN" %}
+                    <input type="number" min="0" name="min_price" value="{{ request.GET.min_price }}">
+                </label>
+                <label>{% trans "To, AZN" %}
+                    <input type="number" min="0" name="max_price" value="{{ request.GET.max_price }}">
+                </label>
+                <button type="submit" class="line-link">{% trans "Apply Filters" %}</button>
                 {% if request.GET.min_price or request.GET.max_price or request.GET.sort_by %}
-                    <a href="?" class="sidebar-btn-clear">{% trans "Clear All" %}</a>
+                <a href="{{ request.path }}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="line-link">{% trans "Clear All" %}</a>
                 {% endif %}
             </form>
-        </div>
-
-    </div>
-</div>
-
-<!-- Mobile sidebar (collapse) -->
-<div class="collapse d-md-none mb-3" id="mobileSidebar">
-    <div class="mobile-sidebar-box p-3">
-
-        <div class="sidebar-section mb-4">
-            <p class="sidebar-label">{% trans "Categories" %}</p>
-            <ul class="list-unstyled mb-0">
-                <li>
-                    <a href="{% url 'store:product_list' %}"
-                       class="sidebar-link {% if not category %}sidebar-link-active{% endif %}">
-                        {% trans "All Products" %}
-                    </a>
-                </li>
-                {% for c in categories %}
-                    {% if not c.parent %}
-                        <li>
-                            <a href="#mob-collapse-{{ c.id }}"
-                               data-bs-toggle="collapse"
-                               role="button"
-                               aria-expanded="{% if category.parent == c or category == c %}true{% else %}false{% endif %}"
-                               class="sidebar-link d-flex justify-content-between align-items-center">
-                                {{ c.name }}
-                                <i class="bi bi-chevron-down sidebar-chevron"></i>
-                            </a>
-                            <div id="mob-collapse-{{ c.id }}"
-                                 class="collapse {% if category.parent == c or category == c %}show{% endif %}">
-                                {% for child in c.children.all %}
-                                    <a href="{% url 'store:product_list_by_category' child.slug %}"
-                                       class="sidebar-link sidebar-child {% if category.slug == child.slug %}sidebar-link-active{% endif %}">
-                                        {{ child.name }}
-                                    </a>
-                                {% endfor %}
-                                {% if not c.children.all %}
-                                    <a href="{% url 'store:product_list_by_category' c.slug %}"
-                                       class="sidebar-link sidebar-child {% if category.slug == c.slug %}sidebar-link-active{% endif %}">
-                                        All {{ c.name }}
-                                    </a>
-                                {% endif %}
-                            </div>
-                        </li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        </div>
-
-        <div style="height: 1px; background: #e8ddd4; margin-bottom: 24px;"></div>
-
-        <div class="sidebar-section">
-            <p class="sidebar-label">{% trans "Sort & Filter" %}</p>
-            <form method="get" action="">
-                <div class="mb-3">
-                    <label class="sidebar-field-label">{% trans "Sort By" %}</label>
-                    <select name="sort_by" class="sidebar-select">
-                        <option value="">{% trans "Default (Newest)" %}</option>
-                        <option value="price_asc" {% if request.GET.sort_by == 'price_asc' %}selected{% endif %}>{% trans "Price: Low to High" %}</option>
-                        <option value="price_desc" {% if request.GET.sort_by == 'price_desc' %}selected{% endif %}>{% trans "Price: High to Low" %}</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label class="sidebar-field-label">{% trans "Price Range" %}</label>
-                    <div class="d-flex gap-2">
-                        <input type="number" name="min_price" class="sidebar-input" placeholder="Min" value="{{ request.GET.min_price }}">
-                        <input type="number" name="max_price" class="sidebar-input" placeholder="Max" value="{{ request.GET.max_price }}">
-                    </div>
-                </div>
-                <button type="submit" class="sidebar-btn-apply">{% trans "Apply Filters" %}</button>
-                {% if request.GET.min_price or request.GET.max_price or request.GET.sort_by %}
-                    <a href="?" class="sidebar-btn-clear">{% trans "Clear All" %}</a>
-                {% endif %}
-            </form>
-        </div>
-
-    </div>
-</div>
-
-    <div class="col-md-9 col-xl-10 col-12">
-        <header class="page-head" data-reveal>
-            <span class="eyebrow">
-                {% if search_query %}{% trans "Search results" %}{% elif category %}{% trans "The Collection" %}{% else %}{% trans "The Collection" %}{% endif %}
-            </span>
-            <h1 class="page-head-title">
-                {% if search_query %}&ldquo;{{ search_query }}&rdquo;{% elif category %}{{ category.name }}{% else %}{% trans "Every piece" %}{% endif %}
-            </h1>
-            <p class="page-head-meta">
-                {% blocktrans count counter=products.paginator.count %}{{ counter }} piece{% plural %}{{ counter }} pieces{% endblocktrans %}
-            </p>
-            <div class="page-head-rule"></div>
-        </header>
-
-        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-4 gy-5" id="productGrid">
-            {% include "store/product/_cards.html" %}
-        </div>
-
-        <!-- Infinite scroll: sentinel + fallback button -->
-        {% if products.has_next %}
-        <div class="text-center mt-5" id="loadMoreWrap">
-            <button id="loadMoreBtn" class="load-more-btn" data-next-page="{{ products.next_page_number }}">
-                {% trans "Load More Pieces" %}
-            </button>
-            <div id="loadMoreSpinner" class="load-more-spinner" style="display:none;">
-                <span></span><span></span><span></span>
-            </div>
-        </div>
-        {% endif %}
-
+        </details>
     </div>
 
+    <div class="row row-cols-2 row-cols-lg-3 pieces" id="productGrid">
+        {% include "store/product/_cards.html" %}
+    </div>
+
+    {% if products.has_next %}
+    <div class="shop-more" id="loadMoreWrap">
+        <button id="loadMoreBtn" class="line-link" data-next-page="{{ products.next_page_number }}">{% trans "Load More Pieces" %}</button>
+        <div id="loadMoreSpinner" class="load-more-spinner" style="display:none;"><span></span><span></span><span></span></div>
+    </div>
+    {% endif %}
 </div>
 
 <script>

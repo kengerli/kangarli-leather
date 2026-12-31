@@ -1,33 +1,13 @@
 {% extends "store/base.html" %}
 {% load i18n %}
 
-{% block title %}
-    {% trans "Order Successful" %} - Kangarli Leather
-{% endblock %}
+{% block title %}{% trans "Thank you." %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
-<div class="container py-5 text-center" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-    <div class="p-5" style="background-color: var(--cream); max-width: 620px; border: 1px solid var(--hairline);" data-reveal>
-
-        <i class="bi bi-check-circle mb-4" style="font-size: 3.5rem; color: #b08c3e;"></i>
-
-        <span class="eyebrow mb-2">{% trans "Order confirmed" %}</span>
-        <h2 class="mb-3" style="font-family: 'Playfair Display', serif; font-weight: 500; color: var(--ink); font-size: clamp(1.8rem, 4vw, 2.6rem);">{% trans "Payment Successful" %}</h2>
-        <p class="mb-4" style="color: var(--taupe); line-height: 1.8;">
-            {% trans "Thank you for your purchase. Your premium leather goods will be prepared for shipping shortly. We've sent a confirmation email with your order details." %}
-        </p>
-
-        <hr class="leather-stitch w-50 mx-auto mb-4">
-
-        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center mb-2">
-            <a href="{% url 'orders:user_orders' %}" class="btn-editorial px-4">
-                {% trans "Track My Order" %}
-            </a>
-            <a href="{% url 'store:product_list' %}" class="btn-editorial-ghost px-4">
-                {% trans "Continue Shopping" %}
-            </a>
-        </div>
-
-    </div>
+<div class="wide slim">
+    <h1>{% trans "Thank you." %}</h1>
+    <p>{% trans "Your order is being processed. We will email you a confirmation as soon as the payment clears." %}</p>
+    <p class="link-row"><a href="{% url 'orders:user_orders' %}" class="line-link">{% trans "View My Orders" %}</a><a href="{% url 'store:product_list' %}" class="line-link">{% trans "Continue Shopping" %}</a></p>
 </div>
 {% endblock %}

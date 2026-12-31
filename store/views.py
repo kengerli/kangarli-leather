@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from .models import Category, Product, Artisan, Newsletter, Favorite, Review, StockAlert, TryOnRequest
 from .tryon import (
     get_backend, get_or_create_mannequin_tryon,
@@ -29,6 +30,7 @@ from django.core.validators import validate_email
 from django.db.models.functions import Coalesce
 from django_ratelimit.decorators import ratelimit
 from core.http import safe_referer
+from .showcase import HOME_LEAD, HOME_MAKER, HOME_PAIR, cutout_url
 from .tryon import clean_photo, TryOnError
 
 logger = logging.getLogger(__name__)
@@ -69,15 +71,63 @@ def _recently_viewed_products(session, exclude_id=None, limit=4):
     ids = [pid for pid in session.get(RECENTLY_VIEWED_KEY, []) if pid != exclude_id][:limit]
     if not ids:
         return []
-    products = Product.objects.filter(id__in=ids, is_available=True).select_related('artisan')
+    products = (
+        Product.objects.filter(id__in=ids, is_available=True)
+        .prefetch_related('variants', 'gallery')
+    )
     by_id = {p.id: p for p in products}
     return [by_id[pid] for pid in ids if pid in by_id]
+
+
+def _stocked_categories():
+    """Categories that hold at least one listed piece, biggest first."""
+    return (
+        Category.objects
+        .annotate(piece_count=Count('products', filter=Q(products__is_available=True)))
+        .filter(piece_count__gt=0)
+        .order_by('-piece_count', 'name')
+    )
+
+
+def home(request):
+    """Editorial landing page. The catalog itself lives at /shop/."""
+    # The catalog used to be here: keep old filter, search and page links alive.
+    if any(key in request.GET for key in ('q', 'min_price', 'max_price', 'sort_by', 'page')):
+        return redirect(f"{reverse('store:product_list')}?{request.GET.urlencode()}", permanent=True)
+
+    listed = Product.objects.filter(is_available=True).select_related('category', 'artisan')
+    placed = {p.slug: p for p in listed.filter(slug__in=(HOME_LEAD, *HOME_PAIR))}
+
+    # One pass over the newest pieces: a preview for every category, plus the
+    # three latest arrivals, each from a different category.
+    previews, recent = {}, []
+    for product in listed.exclude(image='').order_by('-created', '-id'):
+        shown = previews.get(product.category_id)
+        if shown is None:
+            if len(recent) < 3 and product.slug not in placed:
+                recent.append(product)
+            previews[product.category_id] = product
+        elif not cutout_url(shown) and cutout_url(product):
+            previews[product.category_id] = product  # cut-outs sit best on dark
+
+    categories = list(_stocked_categories())
+    for category in categories:
+        category.preview = previews.get(category.pk)
+
+    return render(request, 'store/home.html', {
+        'lead': placed.get(HOME_LEAD),
+        'pair': [placed[slug] for slug in HOME_PAIR if slug in placed],
+        'categories': categories,
+        'maker': Artisan.objects.filter(slug=HOME_MAKER).exclude(image='').first(),
+        'recent': recent,
+        'total': listed.count(),
+    })
 
 
 def product_list(request, category_slug=None):
     """Display list of products with filtering, searching, and sorting"""
     category = None
-    categories = Category.objects.all()
+    categories = _stocked_categories()
     products = (
         Product.objects.select_related('category', 'artisan')
         .prefetch_related('variants', 'gallery')
@@ -139,23 +189,7 @@ def product_list(request, category_slug=None):
             'has_next': page_obj.has_next(),
         })
 
-    # Editorial homepage blocks only on the bare landing URL: once someone
-    # filters or searches they want results, not the hero again.
-    show_home = category is None and page_obj.number == 1 and not any(
-        request.GET.get(key) for key in ('q', 'min_price', 'max_price', 'sort_by')
-    )
-    featured_categories = []
-    if show_home:
-        featured_categories = (
-            Category.objects
-            .annotate(piece_count=Count('products', filter=Q(products__is_available=True)))
-            .filter(piece_count__gt=0)
-            .order_by('-piece_count', 'name')[:4]
-        )
-
     return render(request, 'store/product/list.html', {
-        'show_home': show_home,
-        'featured_categories': featured_categories,
         'category': category,
         'categories': categories,
         'products': page_obj,
@@ -240,6 +274,10 @@ def product_detail(request, id, slug):
         'is_favorite': is_favorite,
         'engraving_fee': settings.ENGRAVING_FEE,
         'recently_viewed': recently_viewed,
+        'more_from_artisan': (
+            product.artisan.products.filter(is_available=True).exclude(id=product.id)
+            .prefetch_related('variants', 'gallery')[:4]
+        ),
     })
 
 

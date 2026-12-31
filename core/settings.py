@@ -241,7 +241,7 @@ CART_SESSION_ID = 'cart'
 
 # Where to redirect after login/logout
 LOGIN_REDIRECT_URL = 'store:product_list'
-LOGOUT_REDIRECT_URL = 'store:product_list'
+LOGOUT_REDIRECT_URL = 'store:home'
 
 LOGIN_URL = 'account:login'
 

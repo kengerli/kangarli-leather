@@ -36,7 +36,7 @@ Apps talk to each other only through model relationships — no cross-app view i
 python manage.py runserver
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics store.tests.test_ai_stylist core.tests core.test_hardening account.tests --settings=core.settings_test -v 2
+python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics store.tests.test_ai_stylist store.tests.test_storefront core.tests core.test_hardening account.tests --settings=core.settings_test -v 2
 stripe listen --forward-to localhost:8000/orders/webhook/   # forward Stripe webhooks locally
 ```
 
@@ -54,7 +54,14 @@ Run the test command above after touching anything in `orders/`, `cart/`, or `st
 
 ## Current frontend
 
-Server-rendered Django templates + Bootstrap 5 grid/components + one large `store/static/store/css/main.css` (~3000 lines), plus `base.css`, `catalog.css`, `product.css`. No JS framework. Any new animation/interaction library (GSAP, AOS, etc.) should be CDN-loaded to match the existing pattern — don't introduce a Node build step unless it's explicitly agreed first, since Render's deploy (`build.sh`) has no Node stage today.
+Server-rendered Django templates + Bootstrap 5 grid/components. `store/static/store/css/atelier.css` (loaded last) holds the "dark atelier" look used on every page: near-black, large leather close-ups, Playfair 400, few words, no boxes or glow. Pages set `{% block main_class %}`: `site-full` (dark) or `site-full paper page` (bag, checkout, account, contact). `main.css` still carries the older markup of the care guide and Fiko.
+
+- `/` is the editorial homepage (`store:home`), `/shop/` is the catalog (`store:product_list`). Old `/?q=…` links redirect.
+- `store/showcase.py` lists hand-made cut-outs and close-ups, keyed by the cover photo's file name, and the pieces with a fixed place on the homepage.
+- Print product photos with `{{ image.url|photo:700 }}` (`media_tags`), so Cloudinary serves a resized version instead of a multi-megabyte original.
+- Category names are translated with `{% trans c.name %}`: a new category needs its name in the `.po` files.
+
+No JS framework. Any new animation/interaction library (GSAP, AOS, etc.) should be CDN-loaded to match the existing pattern — don't introduce a Node build step unless it's explicitly agreed first, since Render's deploy (`build.sh`) has no Node stage today.
 
 ## Features already in the codebase worth knowing about before "adding" them again
 
