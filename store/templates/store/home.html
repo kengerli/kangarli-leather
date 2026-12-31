@@ -1,0 +1,113 @@
+{% extends "store/base.html" %}
+{% load i18n static media_tags %}
+
+{% block header_class %} top-over{% endblock %}
+{% block main_class %}site-full{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <img src="{% static 'store/macro/hero.webp' %}" alt="{% trans 'Close-up of brown crocodile leather and a zip' %}" width="1640" height="1060" fetchpriority="high">
+    <div class="hero-text">
+        <h1>Crocodile Niloticus</h1>
+        {% if lead %}
+        <a class="line-link" href="{{ lead.get_absolute_url }}">{% trans "See the jacket" %}</a>
+        {% else %}
+        <a class="line-link" href="{% url 'store:product_list' %}">{% trans "See the collection" %}</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if lead and lead|cutout %}
+<section class="wide lead-piece">
+    <a href="{{ lead.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img src="{{ lead|cutout }}" alt="" loading="lazy" width="884" height="1200"></a>
+    <div>
+        <h2>{% trans "The biker jacket" %}</h2>
+        <p class="quiet">{% trans "Made in Italy by Hettabretz, a house that has worked exotic leather by hand since 1960." %}</p>
+        <a class="line-link" href="{{ lead.get_absolute_url }}">{{ lead.price|floatformat:"-2g" }} AZN</a>
+    </div>
+</section>
+{% endif %}
+
+{% if pair %}
+<section class="wide pair">
+    {% for product in pair %}
+    <a class="pair-item" href="{{ product.get_absolute_url }}">
+        {% if product|cutout %}
+        <span class="pair-flat"><img src="{{ product|cutout }}" alt="{{ product.name }}" loading="lazy"></span>
+        {% elif product.image %}
+        <img class="toned" src="{{ product.image.url|photo:1100 }}" alt="{{ product.name }}" loading="lazy">
+        {% endif %}
+        <span class="cap"><span>{{ product.name }}</span><span class="quiet">{{ product.price|floatformat:"-2g" }} AZN</span></span>
+    </a>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if categories %}
+<section class="wide index" aria-label="{% trans 'Categories' %}">
+    <ul>
+        {% for c in categories %}
+        <li><a href="{% url 'store:product_list_by_category' c.slug %}" data-preview="{{ forloop.counter0 }}">{% trans c.name %}<span>{{ c.piece_count }}</span></a></li>
+        {% endfor %}
+    </ul>
+    <div class="index-view" aria-hidden="true">
+        {% for c in categories %}
+        <div class="{% if forloop.first %}is-on{% endif %}{% if c.preview and not c.preview|cutout %} on-paper{% endif %}">
+            {% if c.preview %}<img src="{% firstof c.preview|cutout c.preview.image.url|photo:800 %}" alt="" loading="lazy">{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if maker %}
+<section class="maker">
+    <img class="toned" src="{{ maker.image.url|photo:2000 }}" alt="{% blocktrans with name=maker.name %}{{ name }} at the bench{% endblocktrans %}" loading="lazy">
+    <div class="wide maker-text">
+        <h2>{{ maker.name }}, {% trans "Lahij" %}</h2>
+        <div>
+            <p class="quiet">{% trans "Raised in a village of coppersmiths. He pulls every stitch by hand and burnishes each edge until it disappears." %}</p>
+            <a class="line-link" href="{% url 'store:maison' %}">{% trans "The makers" %}</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if recent %}
+<section class="paper">
+    <div class="wide">
+        <div class="paper-head">
+            <h2>{% trans "Recent pieces" %}</h2>
+            <a class="line-link" href="{% url 'store:product_list' %}">{% blocktrans with n=total %}All {{ n }}{% endblocktrans %}</a>
+        </div>
+        <div class="recent">
+            {% for product in recent %}
+            <a href="{{ product.get_absolute_url }}">
+                <img src="{{ product.image.url|photo:800 }}" alt="{{ product.name }}" loading="lazy">
+                <span class="cap"><span>{{ product.name }}</span><span class="quiet">{{ product.price|floatformat:"-2g" }} AZN</span></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script>
+(function () {
+    // The photo beside the category list follows the pointer or keyboard focus.
+    // Location shots fill the frame, studio shots stay whole on paper.
+    document.querySelectorAll('.on-paper img').forEach(function (img) {
+        function fit() { img.classList.toggle('is-tall', img.naturalHeight > img.naturalWidth * 1.1); }
+        if (img.complete && img.naturalWidth) fit(); else img.addEventListener('load', fit);
+    });
+    var views = document.querySelectorAll('.index-view > div');
+    document.querySelectorAll('[data-preview]').forEach(function (link) {
+        ['mouseenter', 'focus'].forEach(function (type) {
+            link.addEventListener(type, function () {
+                views.forEach(function (v, i) { v.classList.toggle('is-on', i === Number(link.dataset.preview)); });
+            });
+        });
+    });
+})();
+</script>
+{% endblock %}

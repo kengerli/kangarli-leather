@@ -10,11 +10,11 @@
     <title>{% block title %}Kangarli Leather{% endblock %}</title>
 
     {% block meta %}
-    <meta name="description" content="{% trans 'Handcrafted Azerbaijani leather goods — belts, bags, hats, jackets and boots, cut and stitched by hand in the Kangarli atelier in Baku.' %}">
+    <meta name="description" content="{% trans 'Leather jackets, boots, hats, belts and bags from Azerbaijani makers and selected houses abroad.' %}">
     <meta property="og:site_name" content="Kangarli Leather">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{% block og_title %}Kangarli Leather{% endblock %}">
-    <meta property="og:description" content="{% trans 'Handcrafted Azerbaijani leather goods — belts, bags, hats, jackets and boots, cut and stitched by hand in the Kangarli atelier in Baku.' %}">
+    <meta property="og:description" content="{% trans 'Leather jackets, boots, hats, belts and bags from Azerbaijani makers and selected houses abroad.' %}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     {% endblock %}
 
@@ -23,251 +23,132 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Arvo:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'store/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'store/css/atelier.css' %}">
 </head>
 <body>
 
 <!-- HEADER -->
-<nav class="navbar navbar-expand-lg navbar-light sticky-top site-header" id="mainNavbar">
-    <div class="container">
-
-        <!-- Brand -->
-        <a class="navbar-brand site-brand" href="{% url 'store:product_list' %}">
-            <span class="brand-name">Kangarli Leather</span>
-        </a>
-
-        <!-- Cart stays one tap away on phones instead of hiding in the menu -->
-        <a href="{% url 'cart:cart_detail' %}" class="mobile-cart d-lg-none" aria-label="{% trans 'Cart' %}">
-            <i class="bi bi-handbag"></i>
-            {% if cart_items_count %}<span class="cart-badge">{{ cart_items_count }}</span>{% endif %}
-        </a>
-
-        <button class="navbar-toggler border-0 shadow-none" type="button" aria-label="{% trans 'Menu' %}"
-                data-bs-toggle="collapse" data-bs-target="#topNavBar">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="topNavBar">
-
-            <!-- Search -->
-            <form class="d-flex mx-auto my-3 my-lg-0 search-form position-relative"
-                  style="width: 100%; max-width: 440px;"
-                  action="{% url 'store:product_list' %}" method="get">
-                <div class="input-group w-100 site-search">
-                    <input class="form-control border-0 shadow-none"
-                           type="search"
-                           placeholder="{% trans 'Search belts, bags, hats...' %}"
-                           name="q" id="searchInput" autocomplete="off"
-                           value="{{ request.GET.q }}">
-                    <div class="position-absolute w-100 shadow" id="searchSuggestions"
-                         style="top: 100%; left: 0; display: none;"></div>
-                    <button class="btn px-3 site-search-btn" type="submit">
-                        <i class="bi bi-search" style="font-size: 0.9rem;"></i>
-                    </button>
-                </div>
-            </form>
-
-            <!-- Right Nav Items -->
-            <div class="d-flex align-items-center ms-lg-4 flex-wrap flex-lg-nowrap" style="gap: 0;">
-
-                <!-- Maison (umbrella: story · makers · care) -->
-                <div class="dropdown">
-                    <button class="nav-top-link dropdown-toggle bg-transparent border-0 shadow-none"
-                            type="button" id="maisonMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                        {% trans "Maison" %}
-                    </button>
-                    <ul class="dropdown-menu border-0 rounded-0 mt-2 acc-dropdown" style="min-width: 210px;">
-                        <li>
-                            <a class="acc-dropdown-item" href="{% url 'store:about' %}">
-                                <i class="bi bi-book"></i>{% trans "Our Story" %}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="acc-dropdown-item" href="{% url 'store:maison' %}">
-                                <i class="bi bi-people"></i>{% trans "The Makers" %}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="acc-dropdown-item" href="{% url 'store:leather_care' %}">
-                                <i class="bi bi-droplet"></i>{% trans "Care Guide" %}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="nav-divider"></div>
-
-                <!-- Style AI -->
-                <a href="{% url 'store:ai_stylist' %}" class="nav-top-link">
-                    {% trans "Style AI" %}
-                </a>
-
-                <div class="nav-divider"></div>
-
-                <!-- Cart -->
-                <a href="{% url 'cart:cart_detail' %}" class="nav-top-link position-relative">
-                    <i class="bi bi-handbag" style="font-size: 1rem;"></i>
-                    <span class="d-none d-xl-inline ms-1">{% trans "Cart" %}</span>
-                    {% if cart_items_count %}
-                        <span class="cart-badge">{{ cart_items_count }}</span>
-                    {% endif %}
-                </a>
-
-                <div class="nav-divider"></div>
-
-                <!-- Account -->
-                {% if request.user.is_authenticated %}
-                    <div class="dropdown">
-                        <button class="nav-top-link dropdown-toggle bg-transparent border-0 shadow-none d-flex align-items-center gap-1" 
-                                type="button" id="userAcc" 
-                                data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person" style="font-size: 1rem;"></i>
-                            <span class="d-none d-xl-inline">{{ request.user.first_name|default:"Account" }}</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end border-0 rounded-0 mt-2 acc-dropdown"
-                            style="min-width: 220px;">
-                            <li class="acc-dropdown-header">
-                                {{ request.user.first_name|default:request.user.username|upper }}
-                            </li>
-                            <li>
-                                <a class="acc-dropdown-item" href="{% url 'account:dashboard' %}">
-                                    <i class="bi bi-grid"></i>{% trans "Dashboard" %}
-                                </a>
-                            </li>
-                            <li>
-                                <a class="acc-dropdown-item" href="{% url 'store:wishlist' %}">
-                                    <i class="bi bi-heart"></i>{% trans "Wishlist" %}
-                                </a>
-                            </li>
-                            <li>
-                                <a class="acc-dropdown-item" href="{% url 'orders:user_orders' %}">
-                                    <i class="bi bi-box-seam"></i>{% trans "Order History" %}
-                                </a>
-                            </li>
-                            <li><div class="acc-dropdown-divider"></div></li>
-                            <li>
-                                <form action="{% url 'account:logout' %}" method="post" class="m-0 p-0">
-                                    {% csrf_token %}
-                                    <button type="submit" class="acc-dropdown-item acc-dropdown-logout w-100">
-                                        <i class="bi bi-box-arrow-right"></i>{% trans "Log Out" %}
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                                            </div>
-                {% else %}
-                    <a href="{% url 'account:login' %}" class="nav-top-link">
-                        <i class="bi bi-person me-1" style="font-size: 1rem;"></i>
-                        <span class="d-none d-xl-inline">{% trans "Log In" %}</span>
-                    </a>
-                {% endif %}
-
+<header class="top{% block header_class %}{% endblock %}" id="mainNavbar">
+    <div class="top-in">
+        <nav class="top-side" aria-label="{% trans 'Main menu' %}">
+            <button type="button" class="top-link d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#siteMenu" aria-controls="siteMenu">{% trans "Menu" %}</button>
+            <a class="top-link d-none d-lg-inline-block" href="{% url 'store:product_list' %}">{% trans "Shop" %}</a>
+            <a class="top-link d-none d-lg-inline-block" href="{% url 'store:maison' %}">{% trans "Makers" %}</a>
+            <a class="top-link d-none d-lg-inline-block" href="{% url 'store:ai_stylist' %}">{% trans "Ask Fiko" %}</a>
+        </nav>
+        <a class="top-logo" href="{% url 'store:home' %}" aria-label="Kangarli Leather">Kangarli</a>
+        <div class="top-side top-side-end">
+            <button type="button" class="top-link d-none d-lg-inline-block" data-bs-toggle="collapse" data-bs-target="#siteSearch" aria-expanded="false" aria-controls="siteSearch">{% trans "Search" %}</button>
+            {% if request.user.is_authenticated %}
+            <div class="dropdown d-none d-lg-block">
+                <button class="top-link" type="button" id="userAcc" data-bs-toggle="dropdown" aria-expanded="false">{% trans "Account" %}</button>
+                <ul class="dropdown-menu dropdown-menu-end top-drop" aria-labelledby="userAcc">
+                    <li><a href="{% url 'account:dashboard' %}">{% trans "Dashboard" %}</a></li>
+                    <li><a href="{% url 'store:wishlist' %}">{% trans "Wishlist" %}</a></li>
+                    <li><a href="{% url 'orders:user_orders' %}">{% trans "Order History" %}</a></li>
+                    <li>
+                        <form action="{% url 'account:logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit">{% trans "Log Out" %}</button>
+                        </form>
+                    </li>
+                </ul>
             </div>
+            {% else %}
+            <a class="top-link d-none d-lg-inline-block" href="{% url 'account:login' %}">{% trans "Log In" %}</a>
+            {% endif %}
+            <a class="top-link" href="{% url 'cart:cart_detail' %}">{% trans "Bag" %}{% if cart_items_count %} ({{ cart_items_count }}){% endif %}</a>
         </div>
     </div>
-</nav>
+    <div class="collapse top-search" id="siteSearch">
+        <form class="search-form" action="{% url 'store:product_list' %}" method="get" role="search">
+            <input type="search" name="q" id="searchInput" autocomplete="off" value="{{ request.GET.q }}"
+                   placeholder="{% trans 'Search belts, bags, hats...' %}" aria-label="{% trans 'Search' %}">
+            <button type="submit" class="top-link">{% trans "Search" %}</button>
+            <div id="searchSuggestions" style="display: none;"></div>
+        </form>
+    </div>
+</header>
+
+<!-- PHONE MENU -->
+<div class="offcanvas offcanvas-start site-menu" tabindex="-1" id="siteMenu" aria-label="{% trans 'Menu' %}">
+    <div class="site-menu-head">
+        <button type="button" class="top-link" data-bs-dismiss="offcanvas">{% trans "Close" %}</button>
+    </div>
+    <form action="{% url 'store:product_list' %}" method="get" role="search">
+        <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% trans 'Search belts, bags, hats...' %}" aria-label="{% trans 'Search' %}">
+    </form>
+    <nav class="site-menu-main">
+        <a href="{% url 'store:product_list' %}">{% trans "Shop" %}</a>
+        <a href="{% url 'store:maison' %}">{% trans "Makers" %}</a>
+        <a href="{% url 'store:ai_stylist' %}">{% trans "Ask Fiko" %}</a>
+        <a href="{% url 'store:about' %}">{% trans "Our Story" %}</a>
+    </nav>
+    <nav class="site-menu-sub">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'account:dashboard' %}">{% trans "Dashboard" %}</a>
+        <a href="{% url 'store:wishlist' %}">{% trans "Wishlist" %}</a>
+        <a href="{% url 'orders:user_orders' %}">{% trans "Order History" %}</a>
+        <form action="{% url 'account:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">{% trans "Log Out" %}</button>
+        </form>
+        {% else %}
+        <a href="{% url 'account:login' %}">{% trans "Log In" %}</a>
+        {% endif %}
+        <a href="{% url 'store:leather_care' %}">{% trans "Care Guide" %}</a>
+        <a href="{% url 'store:contact' %}">{% trans "Contact" %}</a>
+    </nav>
+</div>
 
     <!-- CONTENT -->
-    <div class="container mt-4 mb-5 site-main">
+    <main class="{% block main_class %}container mt-4 mb-5 site-main{% endblock %}">
         {% block content %}{% endblock %}
-    </div>
+    </main>
 
     <!-- FOOTER -->
-<footer class="site-footer py-4 py-md-5 mt-5">
-    <div class="container">
-        <div class="row gy-4 gy-md-5 gx-4">
-
-            <!-- Brand -->
-            <div class="col-6 col-md-4">
-                <p class="footer-brand">Kangarli Leather</p>
-                <div class="footer-brand-rule"></div>
-                <p class="d-none d-md-block footer-about">
-                    {% trans "Premium handcrafted leather goods with a western soul. Designed to age beautifully and last generations." %}
-                </p>
-            </div>
-
-            <!-- Quick Links -->
-            <div class="col-6 col-md-2">
-                <p class="footer-col-title">{% trans "Navigate" %}</p>
-                <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><a href="{% url 'store:product_list' %}" class="footer-link">{% trans "Shop Catalog" %}</a></li>
-                    <li class="mb-2"><a href="{% url 'store:ai_stylist' %}" class="footer-link">{% trans "Style AI" %}</a></li>
-                    <li class="mb-2"><a href="{% url 'store:maison' %}" class="footer-link">{% trans "The Makers" %}</a></li>
-                    <li class="mb-2"><a href="{% url 'store:leather_care' %}" class="footer-link">{% trans "Care Guide" %}</a></li>
-                    <li class="mb-2"><a href="{% url 'store:contact' %}" class="footer-link">{% trans "Contact" %}</a></li>
-                    <li class="mb-2"><a href="{% url 'store:about' %}" class="text-decoration-none footer-link">{% trans "Our Story" %}</a></li>
-                </ul>
-            </div>
-
-            <!-- Contact — скрыт на мобиле -->
-            <div class="col-md-2 d-none d-md-block">
-                <p class="footer-col-title">{% trans "Contact" %}</p>
-                <ul class="list-unstyled mb-0">
-                    <li class="footer-contact-item">
-                        <i class="bi bi-envelope"></i>
-                        <a href="mailto:info@kangarli.az" class="footer-link">info@kangarli.az</a>
-                    </li>
-                    <li class="footer-contact-item">
-                        <i class="bi bi-telephone"></i>
-                        <a href="tel:+994502111111" class="footer-link">+994 50 211 11 11</a>
-                    </li>
-                    <li class="footer-contact-item">
-                        <i class="bi bi-geo-alt"></i>
-                        <span class="footer-muted">Baku, Azerbaijan</span>
-                    </li>
-                    <li class="footer-contact-item mt-3">
-                        <i class="bi bi-clock"></i>
-                        <span class="footer-muted">Mon–Sat, 10:00–19:00</span>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Newsletter -->
-            <div class="col-12 col-md-4">
-                <p class="footer-col-title">{% trans "Join The Club" %}</p>
-                <p class="footer-muted" style="line-height: 1.8; margin-bottom: 20px;">
-                    {% trans "Subscribe for exclusive offers, new arrivals and leather care tips delivered to your inbox." %}
-                </p>
-                <form id="newsletterForm" class="mb-2">
-                    {% csrf_token %}
-                    <div class="newsletter-box">
-                        <input type="email"
-                               id="newsletterEmail"
-                               placeholder="{% trans 'Your email address' %}"
-                               required>
-                        <button type="submit" id="subscribeBtn">{% trans "Subscribe" %}</button>
-                    </div>
-                </form>
-                <div id="newsletterFeedback" class="fade-message hidden" style="font-size: 0.78rem; font-weight: 600; margin-top: 8px;"></div>
-            </div>
-
+<footer class="foot">
+    <div class="wide foot-in">
+        <div>
+            <p class="foot-name">Kangarli Leather</p>
+            <p>Baku, Azerbaijan<br>Mon–Sat, 10:00–19:00</p>
+            <p><a href="mailto:info@kangarli.az">info@kangarli.az</a><br><a href="tel:+994502111111">+994 50 211 11 11</a></p>
         </div>
-
-        <!-- Bottom bar -->
-        <div class="footer-divider"></div>
-
-        <div class="row align-items-center">
-            <div class="col-md-4 mb-2">
-                <p class="footer-bottom-text">&copy; {% now "Y" %} Kangarli Leather. {% trans "All rights reserved." %}</p>
-            </div>
-            <div class="col-md-4 text-md-center mb-2">
-                <form action="{% url 'set_language' %}" method="post" class="d-inline">
-                    {% csrf_token %}
-                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
-                    <select name="language" onchange="this.form.submit()" class="lang-select" aria-label="Language">
-                        <option value="en" {% if CUR_LANG == 'en' %}selected{% endif %}>English</option>
-                        <option value="az" {% if CUR_LANG == 'az' %}selected{% endif %}>Azərbaycanca</option>
-                        <option value="ru" {% if CUR_LANG == 'ru' %}selected{% endif %}>Русский</option>
-                    </select>
-                </form>
-            </div>
-            <div class="col-md-4 text-md-end">
-                <span class="footer-bottom-text me-3">{% trans "Secure checkout" %}</span>
-                <i class="bi bi-credit-card footer-pay-icon me-2"></i>
-                <i class="bi bi-stripe footer-pay-icon"></i>
-            </div>
+        <nav class="foot-links" aria-label="{% trans 'Navigate' %}">
+            <a href="{% url 'store:product_list' %}">{% trans "Shop" %}</a>
+            <a href="{% url 'store:maison' %}">{% trans "Makers" %}</a>
+            <a href="{% url 'store:ai_stylist' %}">{% trans "Ask Fiko" %}</a>
+            <a href="{% url 'store:about' %}">{% trans "Our Story" %}</a>
+            <a href="{% url 'store:leather_care' %}">{% trans "Care Guide" %}</a>
+            <a href="{% url 'store:contact' %}">{% trans "Contact" %}</a>
+        </nav>
+        <div>
+            <label for="newsletterEmail">{% trans "New pieces and care notes by email" %}</label>
+            <form id="newsletterForm">
+                {% csrf_token %}
+                <div class="newsletter-box">
+                    <input type="email" id="newsletterEmail" placeholder="{% trans 'Your email address' %}" required>
+                    <button type="submit" id="subscribeBtn">{% trans "Subscribe" %}</button>
+                </div>
+            </form>
+            <div id="newsletterFeedback" class="fade-message hidden" role="status"></div>
         </div>
     </div>
-</footer>    <!-- SCRIPTS -->
+    <div class="wide foot-end">
+        <span>&copy; {% now "Y" %} Kangarli Leather</span>
+        <form action="{% url 'set_language' %}" method="post">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <select name="language" onchange="this.form.submit()" aria-label="{% trans 'Language' %}">
+                <option value="en" {% if CUR_LANG == 'en' %}selected{% endif %}>English</option>
+                <option value="az" {% if CUR_LANG == 'az' %}selected{% endif %}>Azərbaycanca</option>
+                <option value="ru" {% if CUR_LANG == 'ru' %}selected{% endif %}>Русский</option>
+            </select>
+        </form>
+    </div>
+</footer>
+
+<!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
     
     <script>
@@ -287,13 +168,16 @@
                             const div = document.createElement('div');
                             div.className = 'search-suggestion-item';
                             div.textContent = item.name;
-                            div.onclick = () => { searchInput.value = item.name; document.querySelector('.search-form').submit(); };
+                            div.onclick = () => { searchInput.value = item.name; searchInput.form.submit(); };
                             searchSuggestions.appendChild(div);
                         });
                         searchSuggestions.style.display = 'block';
                     }
                 });
         });
+
+        // Opening the search panel puts the cursor straight into the field
+        document.getElementById('siteSearch').addEventListener('shown.bs.collapse', () => searchInput.focus());
 
         // 2. Newsletter — remembers the subscription between visits
         const newsletterForm  = document.getElementById('newsletterForm');

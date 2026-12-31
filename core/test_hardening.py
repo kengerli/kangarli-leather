@@ -161,7 +161,7 @@ class ShopHardeningTests(TestCase):
 
     def test_non_finite_price_filter_does_not_crash(self):
         for value in ('nan', 'inf', '1e999', 'abc'):
-            response = self.client.get('/', {'min_price': value, 'max_price': value})
+            response = self.client.get(reverse('store:product_list'), {'min_price': value, 'max_price': value})
             self.assertEqual(response.status_code, 200)
 
     @override_settings(RATELIMIT_ENABLE=True, CACHES={

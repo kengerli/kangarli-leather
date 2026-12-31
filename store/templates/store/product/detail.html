@@ -1,6 +1,6 @@
 {% extends "store/base.html" %}
 {% load static %}
-{% load i18n %}
+{% load i18n media_tags %}
 
 {% block title %}
     {{ product.name }} - Kangarli Leather
@@ -35,146 +35,143 @@
 </script>
 {% endblock %}
 
+{% block main_class %}site-full{% endblock %}
+
 {% block content %}
-
-<div class="product-detail-wrapper mt-4 mb-5">
-
-    <div class="row mb-4">
-        <div class="col-12">
-            <a href="{% url 'store:product_list_by_category' product.category.slug %}"
-               class="text-decoration-none text-uppercase fw-bold text-muted back-button"
-               style="font-size: 0.75rem; letter-spacing: 1.5px; transition: color 0.2s ease;">
-                <i class="bi bi-arrow-left me-2"></i>{% blocktrans with category=product.category.name %}Back to {{ category }}{% endblocktrans %}
-            </a>
+{% with gallery=product.media_images cut=product|cutout close=product|macro %}
+<section class="pd">
+    <div class="pd-photos">
+        {% if gallery %}
+        <div class="pgallery-stage{% if cut %} is-cut{% endif %}" id="pgalleryStage"{% if cut %} data-cut{% endif %} aria-label="{% trans 'Press and hold the photo to magnify' %}">
+            <img class="pgallery-main" id="pgalleryMain" src="{% firstof cut gallery.0.url|photo:1600 %}" alt="{{ gallery.0.alt }}" draggable="false" fetchpriority="high">
+            {% if gallery|length > 1 %}
+            <button type="button" class="pgallery-nav pgallery-prev" id="pgPrev" aria-label="{% trans 'Previous photo' %}">&larr;</button>
+            <button type="button" class="pgallery-nav pgallery-next" id="pgNext" aria-label="{% trans 'Next photo' %}">&rarr;</button>
+            {% endif %}
         </div>
+        {% if gallery|length > 1 %}
+        <div class="pgallery-thumbs">
+            {% for img in gallery %}
+            <button type="button" class="pgallery-thumb{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="{% trans 'Photo' %} {{ forloop.counter }}">
+                <img src="{{ img.url|photo:200 }}" data-full="{% if forloop.first and cut %}{{ cut }}{% else %}{{ img.url|photo:1600 }}{% endif %}" alt="{{ img.alt }}" draggable="false">
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+        {% if close %}<img class="pd-macro" src="{{ close }}" alt="{% trans 'Close-up of the leather' %}" loading="lazy">{% endif %}
     </div>
 
-    <div class="row align-items-start">
-        <div class="col-md-6 text-center mb-4 mb-md-0">
-            {% with gallery=product.media_images %}
-            {% if gallery %}
-                <style>
-                /* ===== PRODUCT GALLERY — cover + angles, press-and-hold magnifier ===== */
-                .pgallery { width: 100%; }
-                .pgallery-stage{ position:relative; width:100%; overflow:hidden; cursor:zoom-in;
-                    -webkit-tap-highlight-color:transparent; }
-                .pgallery-stage.is-holding{ cursor:zoom-out; touch-action:none; }
-                .pgallery-main{ display:block; width:100%; max-height:650px; object-fit:contain;
-                    mix-blend-mode:multiply; transform-origin:center center; transition:transform .12s ease-out;
-                    user-select:none; -webkit-user-drag:none; }
-                .pgallery-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:3;
-                    width:2.6rem; height:2.6rem; padding:0; cursor:pointer; border-radius:50%;
-                    background:rgba(22,16,12,.34); border:1px solid rgba(252,251,249,.20);
-                    -webkit-appearance:none; appearance:none; display:flex; align-items:center; justify-content:center;
-                    color:var(--cream); opacity:.92; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
-                    box-shadow:0 2px 10px rgba(22,16,12,.22);
-                    transition:opacity .2s ease, transform .2s ease, background .2s ease, border-color .2s ease;
-                    -webkit-tap-highlight-color:transparent; }
-                .pgallery-nav::before{ content:""; display:block; width:.6rem; height:.6rem;
-                    border:solid currentColor; border-width:0 1.5px 1.5px 0; }
-                .pgallery-prev{ left:.5rem; }
-                .pgallery-prev::before{ transform:rotate(135deg); margin-left:.16rem; }
-                .pgallery-next{ right:.5rem; }
-                .pgallery-next::before{ transform:rotate(-45deg); margin-right:.16rem; }
-                .pgallery-nav:hover{ opacity:1; background:rgba(22,16,12,.52); border-color:var(--gold-soft); }
-                .pgallery-prev:hover{ transform:translateY(-50%) translateX(-2px); }
-                .pgallery-next:hover{ transform:translateY(-50%) translateX(2px); }
-                .pgallery-stage.is-holding .pgallery-nav{ opacity:0; pointer-events:none; }
-                .pgallery-thumbs{ display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center; margin-top:1rem; }
-                .pgallery-thumb{ flex:0 0 auto; width:64px; height:64px; padding:0; overflow:hidden; cursor:pointer;
-                    background:var(--cream); border:1px solid var(--bone); transition:var(--transition); }
-                .pgallery-thumb img{ width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply;
-                    transition:transform .3s ease; }
-                .pgallery-thumb:hover{ border-color:var(--gold-soft); }
-                .pgallery-thumb:hover img{ transform:scale(1.06); }
-                .pgallery-thumb.is-active{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold); }
-                @media (max-width: 575px){
-                    .pgallery-thumb{ width:58px; height:58px; }
-                    .pgallery-nav{ width:2.4rem; height:2.4rem; }
-                }
-                </style>
-                <div class="pgallery">
-                    <div class="pgallery-stage" id="pgalleryStage"
-                         aria-label="Press and hold the photo to magnify">
-                        <img class="pgallery-main" id="pgalleryMain"
-                             src="{{ gallery.0.url }}" alt="{{ gallery.0.alt }}" draggable="false">
-                        {% if gallery|length > 1 %}
-                        <button type="button" class="pgallery-nav pgallery-prev" id="pgPrev" aria-label="Previous photo"></button>
-                        <button type="button" class="pgallery-nav pgallery-next" id="pgNext" aria-label="Next photo"></button>
-                        {% endif %}
-                    </div>
-                    {% if gallery|length > 1 %}
-                    <div class="pgallery-thumbs" aria-label="Product photos">
-                        {% for img in gallery %}
-                        <button type="button" class="pgallery-thumb{% if forloop.first %} is-active{% endif %}"
-                                data-index="{{ forloop.counter0 }}" aria-label="View photo {{ forloop.counter }}">
-                            <img src="{{ img.url }}" alt="{{ img.alt }}" draggable="false">
-                        </button>
+    <div class="buy">
+        <a class="quiet" href="{% url 'store:product_list_by_category' product.category.slug %}">{% trans product.category.name %}</a>
+        <h1>{{ product.name }}</h1>
+        <p><a class="quiet" href="{% url 'store:maison' %}#{{ product.artisan.slug }}">{{ product.artisan.name }}, {{ product.artisan.region }}</a></p>
+        <p class="buy-price">{{ product.price|floatformat:"-2g" }} AZN</p>
+
+        {% if product.is_available and product.available_stock > 0 %}
+            <form action="{% url 'cart:cart_add' product.id %}" method="post" id="buyForm">
+                {% csrf_token %}
+                {{ cart_product_form.override }}
+
+                {% with sizes=cart_product_form.fields.size.choices %}
+                {% if sizes|length == 1 %}
+                    <input type="hidden" name="size" value="{{ sizes.0.0 }}">
+                    {% if product.resolved_size_type != 'standard' %}<p>{% trans "Size" %} {{ sizes.0.1 }}</p>{% endif %}
+                {% else %}
+                <fieldset class="sizes">
+                    <legend>{% trans "Size" %}</legend>
+                    {% if product.resolved_size_type != 'standard' %}
+                    <button type="button" class="text-button" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">{% trans "Size guide" %}</button>
+                    {% endif %}
+                    <div>
+                        {% for value, label in sizes %}
+                        <label><input type="radio" name="size" value="{{ value }}" required><span>{{ label }}</span></label>
                         {% endfor %}
                     </div>
-                    {% endif %}
-                </div>
-            {% else %}
-                <img src="https://placehold.co/600x600?text=No+Image" class="img-fluid rounded" alt="No image">
-            {% endif %}
-            {% endwith %}
+                </fieldset>
+                {% endif %}
+                {% endwith %}
 
-            {% if product.image %}
-            <!-- ===== VIRTUAL TRY-ON · ON MODEL (collapsible) ===== -->
-            <div class="tryon-box mt-4" data-url="{% url 'store:mannequin_tryon' product.id %}">
-                <button type="button" class="tryon-toggle" aria-expanded="false">
-                    <span class="tryon-toggle-label">
-                        <i class="bi bi-stars"></i>{% trans "Virtual Try-On" %}
-                        <span class="tryon-tag">{% trans "Preview" %}</span>
-                    </span>
-                    <i class="bi bi-chevron-down tryon-chevron"></i>
-                </button>
-                <div class="tryon-panel">
-                    <div class="tryon-panel-inner">
-                        <p class="tryon-sub">{% trans "See this piece styled on our studio model." %}</p>
-                        <div class="tryon-status" style="display:none;">
-                            <span class="spinner-border spinner-border-sm me-2"></span>{% trans "Styling the look…" %}
-                        </div>
-                        <div class="tryon-result" style="display:none;">
-                            <img class="tryon-img" src="" alt="{% trans 'On-model preview' %}">
-                        </div>
-                        <div class="tryon-error" style="display:none;"></div>
-                        <p class="tryon-mock-note" style="display:none;">
-                            <i class="bi bi-info-circle me-1"></i>{% trans "Concept sketch, composited in-house. Photorealistic AI try-on arrives once the studio connects the engine." %}
-                        </p>
-                        <p class="tryon-fine">{% trans "Try-on with your own photo coming soon for members." %}</p>
+                <label class="qty">{% trans "Quantity" %} {{ cart_product_form.quantity }}</label>
+
+                {% if product.is_engravable %}
+                <details class="fold">
+                    <summary>{% trans "Add Personal Engraving" %} <span class="quiet">+{{ engraving_fee }} AZN</span></summary>
+                    <input type="text" name="engraving" maxlength="15" class="line-input"
+                           placeholder="{% trans 'Your initials or name — e.g. F.K.' %}" aria-label="{% trans 'Add Personal Engraving' %}">
+                    <small class="quiet">{% trans "Up to 15 characters, hand-finished in our atelier. Leave empty to skip." %}</small>
+                </details>
+                {% endif %}
+
+                <div class="buy-bar"><button type="submit" class="solid">{% trans "Add to bag" %}</button></div>
+
+                {% if request.user.is_authenticated %}
+                <button type="submit" formaction="{% url 'store:toggle_favorite' product.id %}" formnovalidate class="line-link">{% if is_favorite %}{% trans "Saved to Wishlist" %}{% else %}{% trans "Add to Wishlist" %}{% endif %}</button>
+                {% endif %}
+
+                {% if product.available_stock <= 5 %}
+                <p class="quiet">{% blocktrans count counter=product.available_stock %}Only {{ counter }} piece left in stock.{% plural %}Only {{ counter }} pieces left in stock.{% endblocktrans %}</p>
+                {% endif %}
+            </form>
+        {% else %}
+            <p>{% trans "Sold Out" %}</p>
+            {% if request.user.is_authenticated %}
+            <form action="{% url 'store:stock_alert' product.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="solid">{% trans "Notify Me When It Returns" %}</button>
+            </form>
+            <p class="quiet">{% blocktrans with email=request.user.email %}We will email {{ email }} once this piece is back. No spam — one message only.{% endblocktrans %}</p>
+            <form action="{% url 'store:toggle_favorite' product.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="line-link">{% if is_favorite %}{% trans "Saved to Wishlist" %}{% else %}{% trans "Add to Wishlist" %}{% endif %}</button>
+            </form>
+            {% else %}
+            <a href="{% url 'account:login' %}?next={{ request.path }}" class="solid">{% trans "Log In to Be Notified" %}</a>
+            {% endif %}
+        {% endif %}
+
+        <div class="buy-text">{{ product.description|linebreaks }}</div>
+
+        <details class="fold">
+            <summary>{% trans "The Maker" %}</summary>
+            <p class="quiet">{{ product.artisan.description }}</p>
+            <a href="{% url 'store:maison' %}#{{ product.artisan.slug }}" class="line-link">{% trans "Discover the maker" %}</a>
+        </details>
+
+        {% if product.image %}
+        <div class="tryon-box" data-url="{% url 'store:mannequin_tryon' product.id %}">
+            <button type="button" class="tryon-toggle" aria-expanded="false">
+                <span class="tryon-toggle-label">
+                    <i class="bi bi-stars"></i>{% trans "Virtual Try-On" %}
+                    <span class="tryon-tag">{% trans "Preview" %}</span>
+                </span>
+                <i class="bi bi-chevron-down tryon-chevron"></i>
+            </button>
+            <div class="tryon-panel">
+                <div class="tryon-panel-inner">
+                    <p class="tryon-sub">{% trans "See this piece styled on our studio model." %}</p>
+                    <div class="tryon-status" style="display:none;">
+                        <span class="spinner-border spinner-border-sm me-2"></span>{% trans "Styling the look…" %}
                     </div>
+                    <div class="tryon-result" style="display:none;">
+                        <img class="tryon-img" src="" alt="{% trans 'On-model preview' %}">
+                    </div>
+                    <div class="tryon-error" style="display:none;"></div>
+                    <p class="tryon-mock-note" style="display:none;">
+                        <i class="bi bi-info-circle me-1"></i>{% trans "Concept sketch, composited in-house. Photorealistic AI try-on arrives once the studio connects the engine." %}
+                    </p>
+                    <p class="tryon-fine">{% trans "Try-on with your own photo coming soon for members." %}</p>
                 </div>
             </div>
+        </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endwith %}
 
-            <style>
-                .tryon-box{ border:1px solid var(--bone); background:var(--cream); }
-                .tryon-toggle{ width:100%; display:flex; align-items:center; justify-content:space-between;
-                    background:transparent; border:0; padding:.9rem 1rem; cursor:pointer; color:var(--leather); }
-                .tryon-toggle-label{ display:flex; align-items:center; gap:.55rem;
-                    text-transform:uppercase; letter-spacing:1.5px; font-size:.78rem; font-weight:700; }
-                .tryon-toggle-label .bi-stars{ color:var(--leather); }
-                .tryon-tag{ text-transform:uppercase; letter-spacing:1px; font-size:.58rem; font-weight:600;
-                    color:var(--taupe); border:1px solid var(--linen); padding:.12rem .45rem; }
-                .tryon-chevron{ color:var(--taupe); transition:transform .25s ease; }
-                .tryon-box.open .tryon-chevron{ transform:rotate(180deg); }
-                .tryon-toggle:hover .tryon-chevron,
-                .tryon-toggle:hover .tryon-toggle-label{ color:var(--saddle); }
-                .tryon-panel{ overflow:hidden; max-height:0; transition:max-height .3s cubic-bezier(0.4,0,0.2,1); }
-                .tryon-box.open .tryon-panel{ max-height:820px; }
-                .tryon-panel-inner{ padding:.2rem 1rem 1.1rem; border-top:1px solid var(--bone); }
-                .tryon-sub{ font-size:.8rem; color:var(--taupe); margin:.85rem 0 .9rem; }
-                .tryon-status{ text-align:center; font-size:.8rem; color:var(--taupe); padding:.5rem 0; }
-                .tryon-result{ text-align:center; }
-                .tryon-img{ max-width:100%; max-height:560px; border:1px solid var(--bone); background:#fff; }
-                .tryon-error{ font-size:.78rem; color:#b03a2e; }
-                .tryon-mock-note{ font-size:.72rem; color:var(--taupe); background:var(--parchment);
-                    border-left:2px solid var(--gold); padding:.6rem .8rem; margin:.75rem 0 0;
-                    line-height:1.6; text-align:left; }
-                .tryon-fine{ font-size:.68rem; color:var(--stone); margin:.75rem 0 0; }
-            </style>
-
-            <script>
+{% if product.image %}
+<script>
             (function(){
                 var box = document.querySelector('.tryon-box');
                 if(!box) return;
@@ -228,273 +225,77 @@
                 });
             })();
             </script>
-            {% endif %}
-        </div>
-
-        <div class="col-md-6 ps-lg-5">
-            <span class="eyebrow mb-2">{{ product.category.name }}</span>
-            <h1 class="pd-title">{{ product.name }}</h1>
-            <p class="pd-artisan">
-                {% trans "Crafted by" %}
-                <a href="{% url 'store:maison' %}#{{ product.artisan.slug }}">{{ product.artisan.name }}</a>
-            </p>
-
-            <p class="pd-price">{{ product.price|floatformat:"-2g" }} AZN</p>
-
-            <div class="mb-4 mt-4">
-                <h6 class="eyebrow mb-3">{% trans "Description" %}</h6>
-                <p class="pd-description">
-                    {{ product.description|linebreaksbr }}
-                </p>
-            </div>
-
-            <div class="mb-4 specs-strip py-4">
-                <div class="row">
-                    <div class="col-6 mb-3">
-                        <small class="eyebrow d-block mb-1" style="font-size: 0.62rem;">{% trans "Category" %}</small>
-                        <a href="{% url 'store:product_list_by_category' product.category.slug %}" class="text-decoration-none fw-bold" style="color: var(--leather);">
-                            {{ product.category.name }}
-                        </a>
-                    </div>
-                    <div class="col-6 mb-3">
-                        <small class="eyebrow d-block mb-1" style="font-size: 0.62rem;">{% trans "Artisan Region" %}</small>
-                        <span style="color: var(--leather);">{{ product.artisan.region }}</span>
-                    </div>
-                    <div class="col-6">
-                        <small class="eyebrow d-block mb-1" style="font-size: 0.62rem;">{% trans "Availability" %}</small>
-                        {% if product.is_available and product.available_stock > 0 %}
-                            <span class="badge rounded-0 px-2 py-1" style="border: 1px solid var(--leather); color: var(--leather); background: transparent; letter-spacing: 1px;">
-                                {% trans "IN STOCK" %}
-                            </span>
-                        {% else %}
-                            <span class="badge rounded-0 px-2 py-1" style="border: 1px solid var(--stone); color: var(--taupe); background: transparent; letter-spacing: 1px;">
-                                {% trans "SOLD OUT" %}
-                            </span>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <div class="mb-5">
-                <h6 class="eyebrow mb-3">{% trans "The Maker" %}</h6>
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div>
-                        <div class="fw-bold" style="color: var(--leather); font-family: 'Playfair Display', serif;">{{ product.artisan.name }}</div>
-                        {% if product.artisan.title %}
-                        <div class="fst-italic" style="color: var(--gold); font-size: 0.85rem;">{{ product.artisan.title }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-                <p class="small mb-2" style="color: var(--taupe); line-height: 1.6;">{{ product.artisan.description }}</p>
-                <a href="{% url 'store:maison' %}#{{ product.artisan.slug }}" class="link-underline">
-                    {% trans "Discover the maker" %} &rarr;
-                </a>
-            </div>
-
-            {% if product.is_available and product.available_stock > 0 %}
-                <form action="{% url 'cart:cart_add' product.id %}" method="post" class="mt-4">
-                    {% csrf_token %}
-
-                    <div class="row mb-4">
-                        <div class="col-6">
-                            <div class="d-flex justify-content-between align-items-baseline">
-                                <label class="form-label eyebrow" style="font-size: 0.64rem;">{% trans "Size" %}</label>
-                                {% if product.resolved_size_type != 'standard' %}
-                                <button type="button" class="size-guide-link" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">
-                                    {% trans "Size guide" %}
-                                </button>
-                                {% endif %}
-                            </div>
-                            {{ cart_product_form.size }}
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label eyebrow" style="font-size: 0.64rem;">{% trans "Quantity" %}</label>
-                            {{ cart_product_form.quantity }}
-                        </div>
-                    </div>
-
-                    {{ cart_product_form.override }}
-
-                    {% if product.is_engravable %}
-                    <details class="engraving-details mb-4">
-                        <summary>
-                            <i class="bi bi-vector-pen me-2"></i>
-                            {% trans "Add Personal Engraving" %}&nbsp;<span style="color: #9a8880; font-weight: 600;">+{{ engraving_fee }} AZN</span>
-                            <i class="bi bi-chevron-down engraving-chevron"></i>
-                        </summary>
-                        <div class="p-3 pt-2">
-                            <input type="text" name="engraving" maxlength="15"
-                                   placeholder="{% trans 'Your initials or name — e.g. F.K.' %}"
-                                   class="engraving-input">
-                            <small class="d-block mt-2" style="color: #9a8880; font-size: 0.72rem;">
-                                {% trans "Up to 15 characters, hand-finished in our atelier. Leave empty to skip." %}
-                            </small>
-                        </div>
-                    </details>
-                    {% endif %}
-
-                    <div class="d-flex gap-3">
-                        <button type="submit" class="btn-editorial flex-grow-1">
-                            <i class="bi bi-bag-plus"></i> {% trans "Add to Cart" %}
-                        </button>
-
-                        {% if request.user.is_authenticated %}
-                            <button type="submit" formaction="{% url 'store:toggle_favorite' product.id %}" formnovalidate class="btn-editorial-ghost px-4 wishlist-btn" aria-label="{% trans 'Add to Wishlist' %}">
-                                {% if is_favorite %}
-                                    <i class="bi bi-heart-fill fs-5" style="color: #b08c3e;"></i>
-                                {% else %}
-                                    <i class="bi bi-heart fs-5"></i>
-                                {% endif %}
-                            </button>
-                        {% endif %}
-                    </div>
-
-                    {% if product.available_stock <= 5 %}
-                    <p class="text-muted mt-3 fst-italic text-center" style="font-size: 0.85rem; font-family: 'Playfair Display', serif;">
-                        <i class="bi bi-exclamation-circle me-1"></i>{% blocktrans count counter=product.available_stock %}Only {{ counter }} piece left in stock.{% plural %}Only {{ counter }} pieces left in stock.{% endblocktrans %}
-                    </p>
-                    {% endif %}
-                </form>
-
-            {% else %}
-                <div class="soldout-strip mt-4 py-4 text-center">
-                    <p class="soldout-label mb-2">
-                        <span class="soldout-dot"></span>{% trans "Currently Sold Out" %}
-                    </p>
-                    <p class="soldout-sub mb-4">
-                        {% trans "This exclusive piece is out of stock. Each one is made in limited numbers — leave your details and we will reserve the news for you." %}
-                    </p>
-
-                    <!-- Notify me when back in stock -->
-                    {% if request.user.is_authenticated %}
-                        <form action="{% url 'store:stock_alert' product.id %}" method="post" class="notify-form">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-editorial w-100">
-                                <i class="bi bi-bell"></i>{% trans "Notify Me When It Returns" %}
-                            </button>
-                            <small class="d-block mt-3 soldout-note">
-                                {% blocktrans with email=request.user.email %}We will email {{ email }} once this piece is back. No spam — one message only.{% endblocktrans %}
-                            </small>
-                        </form>
-                    {% else %}
-                        <a href="{% url 'account:login' %}?next={{ request.path }}" class="btn-editorial-ghost w-100">
-                            <i class="bi bi-bell"></i>{% trans "Log In to Be Notified" %}
-                        </a>
-                    {% endif %}
-                </div>
-
-                {% if request.user.is_authenticated %}
-                    <div class="mt-3">
-                        <form action="{% url 'store:toggle_favorite' product.id %}" method="post">
-                            {% csrf_token %}
-                        <button type="submit" class="btn-editorial-ghost w-100 wishlist-btn">
-                            {% if is_favorite %}
-                                <i class="bi bi-heart-fill" style="color: #b08c3e;"></i> {% trans "Saved to Wishlist" %}
-                            {% else %}
-                                <i class="bi bi-heart"></i> {% trans "Add to Wishlist" %}
-                            {% endif %}
-                        </button>
-                        </form>
-                    </div>
-                {% endif %}
-            {% endif %}
-        </div>
-    </div>
-</div>
+{% endif %}
 
 {% if product.resolved_size_type != 'standard' %}
 {% include "store/product/_size_guide.html" %}
 {% endif %}
 
-<div class="container mt-5 pt-5" style="border-top: 1px solid var(--hairline);">
-    <div class="row mb-5">
-        <div class="col-12 text-center" data-reveal>
-            <span class="eyebrow mb-3">{% trans "Client Testimonials" %}</span>
-            <h2 style="font-family: 'Playfair Display', serif; font-weight: 500; color: var(--ink); font-size: clamp(1.8rem, 3.5vw, 2.6rem);">{% trans "What others say" %}</h2>
-        </div>
-    </div>
-
-    <div class="row justify-content-between mb-5">
-        <div class="col-lg-7 mb-5 mb-lg-0 pe-lg-5">
+<div class="paper pd-more">
+<div class="wide">
+    <section class="reviews">
+        <div>
+            <h2>{% trans "Reviews" %}</h2>
             {% for review in reviews %}
-                <div class="review-item mb-4 pb-4" style="border-bottom: 1px solid var(--hairline);">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="d-flex align-items-center">
-                            <div class="d-flex justify-content-center align-items-center me-3"
-                                 style="width: 45px; height: 45px; background-color: var(--ink); color: var(--cream); font-family: 'Playfair Display', serif; font-size: 1.2rem;">
-                                {{ review.user.username|make_list|first|upper }}
-                            </div>
-                            <div>
-                                <h6 class="mb-0 fw-bold text-uppercase" style="color: var(--ink); letter-spacing: 1px; font-size: 0.9rem;">{{ review.user.username }}</h6>
-                                <small class="text-muted" style="font-size: 0.8rem;">{{ review.created_at|date:"F d, Y" }}</small>
-                            </div>
-                        </div>
-                        <div style="color: #b08c3e; font-size: 1rem;">
-                            {% for i in "12345" %}
-                                {% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <p class="mb-0 fst-italic" style="color: var(--taupe); line-height: 1.7; font-size: 0.95rem;">
-                        "{{ review.content }}"
-                    </p>
-                </div>
+            <article>
+                <p class="stars" role="img" aria-label="{{ review.rating }} / 5">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}</p>
+                <p>{{ review.content }}</p>
+                <p class="quiet">{{ review.user.username }}, {{ review.created_at|date:"j F Y" }}</p>
+            </article>
             {% empty %}
-                <div class="text-center py-5" style="border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);">
-                    <i class="bi bi-chat-square-quote fs-1 text-muted mb-3 d-block opacity-50"></i>
-                    <p class="text-muted mb-0" style="font-family: 'Playfair Display', serif; font-size: 1.1rem;">{% trans "No reviews yet. Be the first to share your experience." %}</p>
-                </div>
+            <p class="quiet">{% trans "No reviews yet." %}</p>
             {% endfor %}
         </div>
-
-        <div class="col-lg-4">
-            {% if request.user.is_authenticated %}
-                {% if has_bought %}
-                    <div class="card p-4 p-md-5 border-0" style="background-color: var(--cream); border: 1px solid var(--hairline) !important; border-radius: 0;">
-                        <h4 class="mb-4 text-center" style="font-family: 'Playfair Display', serif; font-weight: 500; color: var(--ink);">{% trans "Write a Review" %}</h4>
-                        <form method="post" id="review-form">
-                            {% csrf_token %}
-                            <div class="mb-4 text-center">
-                                <label class="form-label eyebrow d-block mb-2" style="font-size: 0.64rem;">{% trans "Your Rating" %}</label>
-                                <div class="d-none">{{ review_form.rating }}</div>
-                                <div id="custom-stars" class="fs-3" style="color: #b08c3e; cursor: pointer;">
-                                    <i class="bi bi-star" data-value="1"></i>
-                                    <i class="bi bi-star" data-value="2"></i>
-                                    <i class="bi bi-star" data-value="3"></i>
-                                    <i class="bi bi-star" data-value="4"></i>
-                                    <i class="bi bi-star" data-value="5"></i>
-                                </div>
-                            </div>
-                            <div class="mb-4">
-                                <label class="form-label eyebrow" style="font-size: 0.64rem;">{% trans "Your Feedback" %}</label>
-                                <div class="review-input-wrapper">
-                                    {{ review_form.content }}
-                                </div>
-                            </div>
-                            <button type="submit" class="btn-editorial w-100">
-                                {% trans "Submit" %}
-                            </button>
-                        </form>
-                    </div>
-                {% else %}
-                    <div class="p-5 text-center" style="background-color: var(--cream); border: 1px solid var(--hairline);">
-                        <i class="bi bi-bag-check fs-1 text-muted d-block mb-3 opacity-50"></i>
-                        <h6 class="fw-bold mb-2 text-uppercase" style="letter-spacing: 1px;">{% trans "Verified Buyers Only" %}</h6>
-                        <p class="text-muted small mb-0">{% trans "To ensure authenticity, only customers who purchased this item can leave a review." %}</p>
-                    </div>
-                {% endif %}
-            {% else %}
-                <div class="p-5 text-center" style="background-color: var(--cream); border: 1px solid var(--hairline);">
-                    <i class="bi bi-person-lock fs-1 text-muted d-block mb-3 opacity-50"></i>
-                    <h6 class="fw-bold mb-2 text-uppercase" style="letter-spacing: 1px;">{% trans "Join the Club" %}</h6>
-                    <p class="text-muted small mb-3">{% trans "Please log in to share your thoughts with the community." %}</p>
-                    <a href="{% url 'account:login' %}?next={{ request.path }}" class="btn-editorial-ghost px-4">{% trans "Log In" %}</a>
+        <div>
+            {% if has_bought %}
+            <form method="post" id="review-form">
+                {% csrf_token %}
+                <h3>{% trans "Write a Review" %}</h3>
+                <div class="d-none">{{ review_form.rating }}</div>
+                <div id="custom-stars" class="stars" aria-hidden="true">
+                    <i class="bi bi-star" data-value="1"></i>
+                    <i class="bi bi-star" data-value="2"></i>
+                    <i class="bi bi-star" data-value="3"></i>
+                    <i class="bi bi-star" data-value="4"></i>
+                    <i class="bi bi-star" data-value="5"></i>
                 </div>
+                {{ review_form.content }}
+                <button type="submit" class="line-link">{% trans "Submit" %}</button>
+            </form>
+            {% elif request.user.is_authenticated %}
+            <p class="quiet">{% trans "To ensure authenticity, only customers who purchased this item can leave a review." %}</p>
+            {% else %}
+            <p class="quiet">{% trans "To ensure authenticity, only customers who purchased this item can leave a review." %}</p>
+            <a href="{% url 'account:login' %}?next={{ request.path }}" class="line-link">{% trans "Log In" %}</a>
             {% endif %}
         </div>
-    </div>
+    </section>
+
+    {% if more_from_artisan %}
+    <section class="strip">
+        <h2>{% trans "More from this artisan" %}</h2>
+        <div>
+            {% for product in more_from_artisan %}
+            <article class="piece">{% include "store/product/_piece.html" %}</article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if recently_viewed %}
+    <section class="strip">
+        <h2>{% trans "Recently viewed" %}</h2>
+        <div>
+            {% for product in recently_viewed|slice:":4" %}
+            <article class="piece">{% include "store/product/_piece.html" %}</article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
 </div>
 
+{% if has_bought %}
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const stars = document.querySelectorAll('#custom-stars i');
@@ -527,65 +328,6 @@
         }
     });
 </script>
-
-<div class="row mt-5 pt-4" style="border-top: 1px solid var(--hairline);" data-reveal>
-    <div class="col-12">
-        <span class="eyebrow mb-2">{% trans "More from this artisan" %}</span>
-        <h3 class="related-title mb-4">{{ product.artisan.name }}</h3>
-        <div class="row row-cols-2 row-cols-md-4 g-4">
-            {% for related in product.artisan.products.all|slice:":4" %}
-                {% if related.id != product.id %}
-                    <div class="col">
-                        <div class="card h-100 border-0 related-card">
-                            <a href="{% url 'store:product_detail' related.id related.slug %}" class="d-block overflow-hidden related-img-wrap">
-                                {% if related.image %}
-                                    <img src="{{ related.image.url }}" alt="{{ related.name }}" class="related-img">
-                                {% else %}
-                                    <img src="https://placehold.co/400x400?text=No+Image" alt="{% trans 'No image' %}" class="related-img">
-                                {% endif %}
-                            </a>
-                            <div class="card-body text-start px-1 pt-2 pb-3">
-                                <a href="{% url 'store:product_detail' related.id related.slug %}" class="text-decoration-none">
-                                    <h6 class="related-card-title">{{ related.name }}</h6>
-                                </a>
-                                <p class="related-card-price">{{ related.price|floatformat:"0g" }} AZN</p>
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}
-            {% endfor %}
-        </div>
-    </div>
-</div>
-
-{% if recently_viewed %}
-<div class="row mt-5 pt-4" style="border-top: 1px solid var(--hairline);" data-reveal>
-    <div class="col-12">
-        <span class="eyebrow mb-2">{% trans "Recently viewed" %}</span>
-        <h3 class="related-title mb-4">{% trans "Pick up where you left off" %}</h3>
-        <div class="row row-cols-2 row-cols-md-4 g-4">
-            {% for recent in recently_viewed %}
-                <div class="col">
-                    <div class="card h-100 border-0 related-card">
-                        <a href="{% url 'store:product_detail' recent.id recent.slug %}" class="d-block overflow-hidden related-img-wrap">
-                            {% if recent.image %}
-                                <img src="{{ recent.image.url }}" alt="{{ recent.name }}" class="related-img">
-                            {% else %}
-                                <img src="https://placehold.co/400x400?text=No+Image" alt="{% trans 'No image' %}" class="related-img">
-                            {% endif %}
-                        </a>
-                        <div class="card-body text-start px-1 pt-2 pb-3">
-                            <a href="{% url 'store:product_detail' recent.id recent.slug %}" class="text-decoration-none">
-                                <h6 class="related-card-title">{{ recent.name }}</h6>
-                            </a>
-                            <p class="related-card-price">{{ recent.price|floatformat:"0g" }} AZN</p>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-</div>
 {% endif %}
 
 {# ===== PRODUCT GALLERY · press-and-hold magnifier ===== #}
@@ -605,7 +347,9 @@
         if(thumbs.length < 2) return;
         current = (i + thumbs.length) % thumbs.length;   // wrap around both ends
         var im = thumbs[current].querySelector('img');
-        if(im){ mainImg.src = im.src; mainImg.alt = im.alt || ''; }
+        if(im){ mainImg.src = im.dataset.full; mainImg.alt = im.alt || ''; }
+        // the prepared cut-out sits on dark, every other photo on paper
+        if(stage.hasAttribute('data-cut')){ stage.classList.toggle('is-cut', current === 0); }
         thumbs.forEach(function(o, idx){ o.classList.toggle('is-active', idx === current); });
     }
     thumbs.forEach(function(t, idx){

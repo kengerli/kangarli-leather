@@ -224,8 +224,12 @@ msgstr "Ölçü"
 msgid "All rights reserved."
 msgstr "Bütün hüquqlar qorunur."
 
-msgid "Premium handcrafted leather goods with a western soul. Designed to age beautifully and last generations."
-msgstr "Vestern ruhlu, əl işi premium dəri məmulatları. Gözəl köhnəlmək və nəsillərə xidmət etmək üçün yaradılıb."
+msgid ""
+"Premium handcrafted leather goods with a western soul. Designed to age "
+"beautifully and last generations."
+msgstr ""
+"Vestern ruhlu, əl işi premium dəri məmulatları. Gözəl köhnəlmək və nəsillərə"
+" xidmət etmək üçün yaradılıb."
 
 msgid "Too many requests. Please wait a minute and try again."
 msgstr "Həddindən çox sorğu. Bir dəqiqə gözləyib yenidən cəhd edin."
@@ -238,3 +242,248 @@ msgstr "İstək siyahısına əlavə et"
 
 msgid "Saved to Wishlist"
 msgstr "İstək siyahısındadır"
+
+msgid "Account"
+msgstr "Hesab"
+
+msgid "Add Personal Engraving"
+msgstr "Şəxsi həkk əlavə et"
+
+msgid "Add to bag"
+msgstr "Səbətə at"
+
+msgid "All"
+msgstr "Hamısı"
+
+msgid "Ask Fiko"
+msgstr "Fikodan soruş"
+
+msgid "Bag"
+msgstr "Səbət"
+
+msgid "Close"
+msgstr "Bağla"
+
+msgid "Close-up of brown crocodile leather and a zip"
+msgstr "Qəhvəyi timsah dərisi və fermuar, yaxın plan"
+
+msgid "Close-up of the leather"
+msgstr "Dərinin yaxın planı"
+
+msgid ""
+"Concept sketch, composited in-house. Photorealistic AI try-on arrives once "
+"the studio connects the engine."
+msgstr ""
+"Bu, öz hazırladığımız ilkin eskizdir. Fotorealistik süni intellekt "
+"önizləməsi sistem qoşulandan sonra gələcək."
+
+msgid "Discover the maker"
+msgstr "Usta ilə tanış ol"
+
+msgid "Every piece"
+msgstr "Bütün məmulatlar"
+
+msgid "From, AZN"
+msgstr "Minimum, AZN"
+
+msgid "To, AZN"
+msgstr "Maksimum, AZN"
+
+msgid "Lahij"
+msgstr "Lahıc"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid ""
+"Leather jackets, boots, hats, belts and bags from Azerbaijani makers and "
+"selected houses abroad."
+msgstr ""
+"Azərbaycan ustalarından və seçilmiş xarici evlərdən dəri gödəkçələr, "
+"çəkmələr, papaqlar, kəmərlər və çantalar."
+
+msgid "Log In to Be Notified"
+msgstr "Xəbər almaq üçün daxil olun"
+
+msgid ""
+"Made in Italy by Hettabretz, a house that has worked exotic leather by hand "
+"since 1960."
+msgstr ""
+"İtaliyada, 1960-cı ildən ekzotik dərini əl ilə işləyən Hettabretz evində "
+"hazırlanıb."
+
+msgid "Main menu"
+msgstr "Əsas menyu"
+
+msgid "Makers"
+msgstr "Ustalar"
+
+msgid "The makers"
+msgstr "Ustalar"
+
+msgid "More from this artisan"
+msgstr "Bu ustanın digər işləri"
+
+msgid "New pieces and care notes by email"
+msgstr "Yeni məmulatlar və qulluq məsləhətləri e-poçtla"
+
+msgid "Next photo"
+msgstr "Növbəti foto"
+
+msgid "Previous photo"
+msgstr "Əvvəlki foto"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "No products available in this range."
+msgstr "Bu aralıqda məhsul yoxdur."
+
+msgid "No reviews yet."
+msgstr "Hələ rəy yoxdur."
+
+msgid "Notify Me When It Returns"
+msgstr "Qayıdanda xəbər ver"
+
+msgid "On-model preview"
+msgstr "Model üzərində önizləmə"
+
+msgid "Press and hold the photo to magnify"
+msgstr "Böyütmək üçün fotonu basılı saxlayın"
+
+msgid "Preview"
+msgstr "Önizləmə"
+
+msgid "Quantity"
+msgstr "Say"
+
+msgid ""
+"Raised in a village of coppersmiths. He pulls every stitch by hand and "
+"burnishes each edge until it disappears."
+msgstr ""
+"Misgərlər kəndində böyüyüb. Hər tikişi əl ilə çəkir və hər kənarı görünməz "
+"olana qədər cilalayır."
+
+msgid "Recent pieces"
+msgstr "Son məmulatlar"
+
+msgid "Recently viewed"
+msgstr "Son baxılanlar"
+
+msgid "Reviews"
+msgstr "Rəylər"
+
+msgid "Search"
+msgstr "Axtarış"
+
+msgid "See the collection"
+msgstr "Kolleksiyaya bax"
+
+msgid "See the jacket"
+msgstr "Gödəkçəyə bax"
+
+msgid "See this piece styled on our studio model."
+msgstr "Bu məmulatı studiya modelimizin üzərində görün."
+
+msgid "Shop"
+msgstr "Mağaza"
+
+msgid "Size guide"
+msgstr "Ölçü cədvəli"
+
+msgid "Sold Out"
+msgstr "Satılıb"
+
+msgid "Styling the look…"
+msgstr "Görünüş hazırlanır…"
+
+msgid "Submit"
+msgstr "Göndər"
+
+msgid "The Maker"
+msgstr "Usta"
+
+msgid "The biker jacket"
+msgstr "Bayker gödəkçəsi"
+
+msgid ""
+"To ensure authenticity, only customers who purchased this item can leave a "
+"review."
+msgstr "Rəylərin həqiqiliyi üçün yalnız bu məhsulu alanlar rəy yaza bilər."
+
+msgid "Try-on with your own photo coming soon for members."
+msgstr "Öz fotonuzla sınaq tezliklə üzvlər üçün açılacaq."
+
+msgid ""
+"Up to 15 characters, hand-finished in our atelier. Leave empty to skip."
+msgstr ""
+"15 simvola qədər, atelyemizdə əl ilə işlənir. İstəmirsinizsə, boş saxlayın."
+
+msgid "Virtual Try-On"
+msgstr "Virtual sınaq"
+
+msgid "Write a Review"
+msgstr "Rəy yazın"
+
+msgid "Your initials or name — e.g. F.K."
+msgstr "İnisiallarınız və ya adınız, məsələn, F.K."
+
+#, python-format
+msgid "%(name)s at the bench"
+msgstr "%(name)s iş masasında"
+
+#, python-format
+msgid "All %(n)s"
+msgstr "Hamısı: %(n)s"
+
+msgid "Western Boots"
+msgstr "Vestern çəkmələr"
+
+msgid "Leather Shoes"
+msgstr "Dəri ayaqqabılar"
+
+msgid "Shoes"
+msgstr "Ayaqqabılar"
+
+msgid "Shoes & Boots"
+msgstr "Ayaqqabı və çəkmələr"
+
+msgid "Belts"
+msgstr "Kəmərlər"
+
+msgid "Hats"
+msgstr "Papaqlar"
+
+msgid "Bags"
+msgstr "Çantalar"
+
+msgid "Wallets"
+msgstr "Pul kisələri"
+
+msgid "Bracelets"
+msgstr "Qolbaqlar"
+
+msgid "Leather Jackets"
+msgstr "Dəri gödəkçələr"
+
+msgid "Accessories"
+msgstr "Aksesuarlar"
+
+#, python-format
+msgid ""
+"We will email %(email)s once this piece is back. No spam — one message only."
+msgstr ""
+"Bu məmulat qayıdanda %(email)s ünvanına yazacağıq. Spam yoxdur, yalnız bir "
+"məktub."
+
+#, python-format
+msgid "%(counter)s piece"
+msgid_plural "%(counter)s pieces"
+msgstr[0] "%(counter)s məmulat"
+msgstr[1] "%(counter)s məmulat"
+
+#, python-format
+msgid "Only %(counter)s piece left in stock."
+msgid_plural "Only %(counter)s pieces left in stock."
+msgstr[0] "Cəmi %(counter)s ədəd qalıb."
+msgstr[1] "Cəmi %(counter)s ədəd qalıb."

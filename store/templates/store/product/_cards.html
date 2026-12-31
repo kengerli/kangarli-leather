@@ -1,50 +1,20 @@
 {% load i18n %}
 {% for product in products %}
     <div class="col">
-        <div class="card h-100 border-0 position-relative catalog-card">
-
-            {% if product.is_sold_out %}
-                <span class="card-flag">{% trans "Sold Out" %}</span>
-            {% endif %}
-
+        <article class="piece">
             {% if request.user.is_authenticated %}
                 <form action="{% url 'store:toggle_favorite' product.id %}" method="post" class="fav-form">
                     {% csrf_token %}
                     <button type="submit" class="catalog-heart" aria-label="{% if product.id in favorite_product_ids %}{% trans 'Saved to Wishlist' %}{% else %}{% trans 'Add to Wishlist' %}{% endif %}">
-                    {% if product.id in favorite_product_ids %}
-                        <i class="bi bi-heart-fill" style="color: #b08c3e;"></i>
-                    {% else %}
-                        <i class="bi bi-heart"></i>
-                    {% endif %}
+                        <i class="bi {% if product.id in favorite_product_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
                     </button>
                 </form>
             {% endif %}
-
-            <a href="{% url 'store:product_detail' product.id product.slug %}"
-               class="product-img-wrap {% if product.image and product.gallery.all %}has-alt{% endif %}">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" class="product-img">
-                    {% with alt_img=product.gallery.all|first %}
-                        {% if alt_img %}
-                            <img src="{{ alt_img.image.url }}" alt="{{ alt_img.alt_text|default:product.name }}" loading="lazy" class="product-img-alt" aria-hidden="true">
-                        {% endif %}
-                    {% endwith %}
-                {% else %}
-                    <img src="https://placehold.co/600x800?text=No+Image" alt="{% trans 'No image' %}" class="product-img">
-                {% endif %}
-            </a>
-
-            <div class="card-body">
-                <a href="{% url 'store:product_detail' product.id product.slug %}" class="text-decoration-none">
-                    <h5 class="card-title">{{ product.name }}</h5>
-                </a>
-                <p class="card-artisan">{{ product.artisan.name }}</p>
-                <p class="card-price {% if product.is_sold_out %}is-soldout{% endif %}">{{ product.price|floatformat:"-2g" }} AZN</p>
-            </div>
-        </div>
+            {% include "store/product/_piece.html" %}
+        </article>
     </div>
 {% empty %}
     <div class="col-12">
-        <p class="text-muted">{% trans "No products available in this range." %}</p>
+        <p class="quiet">{% trans "No products available in this range." %}</p>
     </div>
 {% endfor %}

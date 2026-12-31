@@ -12,7 +12,8 @@ urlpatterns = [
     path('care/', views.leather_care, name='leather_care'),  
 
     # ===== STORE VIEWS =====
-    path('', views.product_list, name='product_list'),
+    path('', views.home, name='home'),
+    path('shop/', views.product_list, name='product_list'),
     # Product sub-resources must come BEFORE the <id>/<slug> detail route,
     # otherwise the slug converter swallows "try-on"/"on-model" and 404s.
     path('product/<int:product_id>/try-on/', views.tryon_create, name='tryon'),
