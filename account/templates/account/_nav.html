@@ -1,0 +1,8 @@
+{% load i18n %}
+<nav class="shop-cats acc-row" aria-label="{% trans 'Account' %}">
+    <a href="{% url 'account:dashboard' %}"{% if tab == 'dashboard' %} aria-current="page"{% endif %}>{% trans "Dashboard" %}</a>
+    <a href="{% url 'orders:user_orders' %}"{% if tab == 'orders' %} aria-current="page"{% endif %}>{% trans "Order History" %}</a>
+    <a href="{% url 'store:wishlist' %}"{% if tab == 'wishlist' %} aria-current="page"{% endif %}>{% trans "Wishlist" %}</a>
+    <a href="{% url 'account:settings' %}"{% if tab == 'settings' %} aria-current="page"{% endif %}>{% trans "Settings" %}</a>
+    <form action="{% url 'account:logout' %}" method="post">{% csrf_token %}<button type="submit">{% trans "Log Out" %}</button></form>
+</nav>

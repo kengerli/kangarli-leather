@@ -1042,3 +1042,146 @@ msgstr "Кожаные куртки"
 
 msgid "Accessories"
 msgstr "Аксессуары"
+
+msgid "Brown leather satchel with brass buckles"
+msgstr "Коричневая кожаная сумка с латунными пряжками"
+
+msgid ""
+"Fiko, our AI stylist, searches the catalog by occasion, budget and style, "
+"and answers in your language."
+msgstr ""
+"Фико, наш ИИ-стилист, ищет по каталогу под повод, бюджет и стиль и отвечает "
+"на вашем языке."
+
+msgid ""
+"Good leather is not finished when it leaves the bench. It softens, darkens "
+"and takes the shape of its owner. Looked after, it lasts for decades."
+msgstr ""
+"Хорошая кожа не закончена, когда покидает верстак. Она смягчается, темнеет и"
+" принимает форму владельца. При уходе служит десятилетиями."
+
+msgid "Hands smoothing a brown hide on a workbench"
+msgstr "Руки разглаживают коричневую кожу на верстаке"
+
+msgid ""
+"Kangarli Leather was founded in Baku in 2024. We bring together Azerbaijani "
+"makers and a few houses abroad whose work we admire, and sell only what we "
+"would keep ourselves."
+msgstr ""
+"Kangarli Leather основан в Баку в 2024 году. Мы собираем вместе "
+"азербайджанских мастеров и несколько зарубежных домов, чью работу ценим, и "
+"продаём только то, что оставили бы себе."
+
+msgid "Made to age"
+msgstr "Становится лучше со временем"
+
+msgid "Not sure what to choose?"
+msgstr "Не знаете, что выбрать?"
+
+msgid "One less"
+msgstr "На одну меньше"
+
+msgid "One more"
+msgstr "На одну больше"
+
+msgid "Pages"
+msgstr "Страницы"
+
+msgid "Partner houses"
+msgstr "Дома-партнёры"
+
+msgid "Payment"
+msgstr "Оплата"
+
+msgid "Recent orders"
+msgstr "Последние заказы"
+
+msgid "Save Changes"
+msgstr "Сохранить"
+
+msgid "Signed Out"
+msgstr "Вы вышли"
+
+msgid ""
+"The hides come from around the world: Nile crocodile, python, American "
+"bison, horsehide. Each one is marked by the life of the animal, so no two "
+"pieces are the same."
+msgstr ""
+"Кожа приезжает со всего мира: нильский крокодил, питон, американский бизон, "
+"конская кожа. На каждой остаётся след жизни животного, поэтому двух "
+"одинаковых вещей нет."
+
+msgid ""
+"The people who cut, stitch and finish our leather, and the houses we are "
+"proud to stand beside."
+msgstr ""
+"Люди, которые кроят, шьют и отделывают нашу кожу, и дома, рядом с которыми "
+"мы гордимся стоять."
+
+msgid "Things built to last are worth more than things built to be replaced."
+msgstr "Вещь, сделанная надолго, дороже той, что сделана на замену."
+
+msgid "Used for order confirmations and tracking updates."
+msgstr "Для подтверждений заказа и отслеживания."
+
+msgid "You haven't placed any orders yet."
+msgstr "Заказов пока нет."
+
+msgid "Your bag is empty."
+msgstr "Корзина пуста."
+
+msgid ""
+"Your order is being processed. We will email you a confirmation as soon as "
+"the payment clears."
+msgstr "Заказ в обработке. Как только оплата подтвердится, мы пришлём письмо."
+
+msgid "Your session has been closed. Thank you for visiting."
+msgstr "Сеанс завершён. Спасибо, что зашли."
+
+msgid "Please fill in your name, email and message."
+msgstr "Заполните имя, почту и сообщение."
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Subject"
+msgstr "Тема"
+
+msgid "Select a topic"
+msgstr "Выберите тему"
+
+msgid "An order"
+msgstr "Заказ"
+
+msgid "A product"
+msgstr "Товар"
+
+msgid "A custom piece"
+msgstr "Вещь на заказ"
+
+msgid "A return or exchange"
+msgstr "Возврат или обмен"
+
+msgid "Something else"
+msgstr "Другое"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Send Message"
+msgstr "Отправить"
+
+msgid "Baku, Azerbaijan"
+msgstr "Баку, Азербайджан"
+
+msgid "Old City, Icheri Sheher"
+msgstr "Старый город, Ичери-шехер"
+
+msgid "Mon–Sat, 10:00–19:00"
+msgstr "Пн–Сб, 10:00–19:00"
+
+msgid "Sending..."
+msgstr "Отправляем..."
+
+msgid "Message sent. We will reply within 24 hours."
+msgstr "Сообщение отправлено. Ответим в течение 24 часов."

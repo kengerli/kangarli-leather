@@ -1,338 +1,48 @@
 {% extends "store/base.html" %}
-{% block title %}The Makers — Kangarli Leather{% endblock %}
-{% load static %}
+{% load i18n media_tags %}
+
+{% block title %}{% trans "The makers" %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full{% endblock %}
+
 {% block content %}
+<header class="wide makers-head">
+    <h1>{% trans "The makers" %}</h1>
+    <p class="quiet">{% trans "The people who cut, stitch and finish our leather, and the houses we are proud to stand beside." %}</p>
+</header>
 
-<style>
-    /* This page is edge-to-edge: neutralise the base content container
-       (the navbar and footer keep their own containers untouched). */
-    .site-main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-
-    .maison-overline {
-        font-family: 'Inter', sans-serif;
-        text-transform: uppercase;
-        letter-spacing: 3px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #a07d52;
-        margin-bottom: 14px;
-    }
-    .maison-overline-light { color: #9a8880; }
-    .maison-section-title {
-        font-family: 'Playfair Display', serif;
-        font-weight: 600;
-        color: #1a1a1a;
-        font-size: clamp(1.8rem, 4vw, 2.6rem);
-        margin: 0;
-    }
-    .maison-section-title-light { color: #16100c; }
-    .maison-rule { width: 56px; height: 2px; background: #b08d57; margin-top: 18px; }
-    .maison-rule-center { margin-left: auto; margin-right: auto; }
-    .maison-rule-light { background: #b08c3e; }
-
-    /* Hero — light editorial band; the global h1 { color: var(--ink) }
-       rule now works with the background instead of vanishing into it. */
-    .maison-hero {
-        background: #f6f2ec;
-        border-bottom: 1px solid #eee8df;
-        padding: clamp(80px, 14vw, 150px) 20px;
-        text-align: center;
-        overflow: hidden;
-    }
-    .maison-hero-inner { max-width: 760px; margin: 0 auto; }
-    .maison-hero-title {
-        font-family: 'Playfair Display', serif;
-        font-weight: 500;
-        font-size: clamp(2.4rem, 7vw, 4.4rem);
-        line-height: 1.05;
-        margin: 0;
-    }
-    .maison-hero-title em { font-style: italic; color: #b08c3e; }
-    .maison-hero-sub {
-        font-family: 'Inter', sans-serif;
-        color: #6a5c50;
-        line-height: 1.9;
-        font-size: clamp(0.95rem, 2vw, 1.08rem);
-        margin-top: 26px;
-    }
-
-    /* Masters */
-    .maison-masters { padding: clamp(60px, 9vw, 110px) 0; background: var(--canvas); }
-    .maison-master {
-        margin-bottom: clamp(48px, 7vw, 90px);
-        scroll-margin-top: 96px;
-    }
-    .maison-master:last-child { margin-bottom: 0; }
-    @media (min-width: 992px) {
-        .maison-master.flip { flex-direction: row-reverse; }
-    }
-    .maison-portrait { position: relative; overflow: hidden; border-radius: 2px; box-shadow: 0 18px 44px rgba(28, 19, 16, 0.18); }
-    .maison-portrait-img {
-        width: 100%;
-        aspect-ratio: 4 / 5;
-        object-fit: cover;
-        display: block;
-        filter: grayscale(16%);
-        transition: transform 1.3s cubic-bezier(0.2, 0.6, 0.2, 1), filter 0.6s ease;
-    }
-    .maison-portrait:hover .maison-portrait-img { transform: scale(1.045); filter: grayscale(0%); }
-    .maison-monogram {
-        width: 100%;
-        aspect-ratio: 4 / 5;
-        background: radial-gradient(circle at 30% 25%, #4a342a 0%, #2e1f1a 55%, #1c1310 100%);
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: inset 0 0 60px rgba(0,0,0,0.45);
-    }
-    .maison-monogram span {
-        font-family: 'Playfair Display', serif;
-        font-size: clamp(4rem, 11vw, 7rem);
-        color: #c9a877;
-        opacity: 0.92;
-    }
-    .maison-portrait-tag {
-        position: absolute; bottom: 16px; left: 16px;
-        background: rgba(255,255,255,0.92);
-        color: #2e1f1a;
-        font-family: 'Inter', sans-serif;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        font-size: 0.66rem; font-weight: 600;
-        padding: 7px 14px;
-    }
-    .maison-index {
-        font-family: 'Playfair Display', serif;
-        font-style: italic;
-        color: #c9a877;
-        font-size: 1.1rem;
-        margin-right: 10px;
-    }
-    .maison-master-name {
-        font-family: 'Playfair Display', serif;
-        font-weight: 600;
-        color: #1a1a1a;
-        font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-        margin: 0;
-    }
-    .maison-master-title {
-        font-family: 'Playfair Display', serif;
-        font-style: italic;
-        color: #8a6d45;
-        font-size: clamp(1rem, 2.2vw, 1.2rem);
-        margin: 6px 0 0;
-    }
-    .maison-master-body {
-        font-family: 'Inter', sans-serif;
-        color: #55483f;
-        line-height: 1.95;
-        font-size: 0.98rem;
-        margin-top: 22px;
-        max-width: 540px;
-    }
-
-    /* Curated Partners — light band, cards on cream */
-    .maison-partners {
-        background: #fcfbf9;
-        border-top: 1px solid #eee8df;
-        border-bottom: 1px solid #eee8df;
-        padding: clamp(60px, 9vw, 110px) 0;
-    }
-    .maison-partners-intro {
-        font-family: 'Inter', sans-serif;
-        color: #6a5c50;
-        line-height: 1.9;
-        font-size: 0.98rem;
-        max-width: 620px;
-        margin: 22px auto 0;
-    }
-    .maison-partner-card {
-        background: #f6f2ec;
-        border: 1px solid #eee8df;
-        padding: clamp(28px, 5vw, 48px);
-        scroll-margin-top: 96px;
-    }
-    .maison-partner-head { display: flex; align-items: center; gap: 22px; margin-bottom: 22px; }
-    .maison-partner-logo {
-        width: 78px; height: 78px; object-fit: contain;
-        background: #fff; padding: 8px; border: 1px solid #e3d8c8;
-    }
-    .maison-partner-flag {
-        display: inline-block;
-        font-family: 'Inter', sans-serif;
-        text-transform: uppercase; letter-spacing: 2px;
-        font-size: 0.62rem; font-weight: 700;
-        color: #fff; background: #a07d52;
-        padding: 4px 11px; margin-bottom: 10px;
-    }
-    .maison-partner-name {
-        font-family: 'Playfair Display', serif;
-        font-weight: 600; color: #1a1a1a;
-        font-size: clamp(1.5rem, 3.5vw, 2rem);
-        margin: 0;
-    }
-    .maison-partner-region {
-        font-family: 'Inter', sans-serif;
-        text-transform: uppercase; letter-spacing: 1.5px;
-        font-size: 0.7rem; color: #8a7a6a; margin: 4px 0 0;
-    }
-    .maison-partner-title {
-        font-family: 'Playfair Display', serif;
-        font-style: italic; color: #8a6d45;
-        font-size: clamp(1.05rem, 2.2vw, 1.25rem);
-        margin: 0 0 14px;
-    }
-    .maison-partner-body {
-        font-family: 'Inter', sans-serif;
-        color: #55483f; line-height: 1.95; font-size: 0.98rem; margin: 0;
-    }
-
-    /* CTA */
-    .maison-cta { background: #f7f3ec; padding: clamp(56px, 8vw, 96px) 0; text-align: center; }
-    .maison-cta-btn {
-        display: inline-block;
-        margin-top: 28px;
-        font-family: 'Inter', sans-serif;
-        text-transform: uppercase; letter-spacing: 2px;
-        font-size: 0.78rem; font-weight: 600;
-        color: #f7f3ec; background: #2e1f1a;
-        padding: 16px 40px; text-decoration: none;
-        transition: background 0.25s ease, transform 0.25s ease;
-    }
-    .maison-cta-btn:hover { background: #1a1a1a; color: #fff; transform: translateY(-2px); }
-
-    /* ── Motion ── */
-    @media (prefers-reduced-motion: no-preference) {
-        /* Hidden only when JS is active (.js on <html>), so no-JS users still see everything. */
-        .js .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.9s cubic-bezier(0.2,0.6,0.2,1), transform 0.9s cubic-bezier(0.2,0.6,0.2,1); }
-        .js .reveal.is-visible { opacity: 1; transform: none; }
-        .reveal-delay-1 { transition-delay: 0.12s; }
-        .reveal-delay-2 { transition-delay: 0.24s; }
-
-        .maison-hero-inner > * { opacity: 0; transform: translateY(22px); animation: maisonFadeUp 0.95s cubic-bezier(0.2,0.6,0.2,1) forwards; }
-        .maison-hero-inner > *:nth-child(1) { animation-delay: 0.10s; }
-        .maison-hero-inner > *:nth-child(2) { animation-delay: 0.22s; }
-        .maison-hero-inner > *:nth-child(3) { animation-delay: 0.34s; }
-        .maison-hero-inner > *:nth-child(4) { animation-delay: 0.46s; }
-        @keyframes maisonFadeUp { to { opacity: 1; transform: none; } }
-    }
-</style>
-
-<!-- Hero -->
-<section class="maison-hero">
-    <div class="maison-hero-inner">
-        <p class="maison-overline maison-overline-light">The People Behind the Leather</p>
-        <h1 class="maison-hero-title">The Hands Behind<br><em>Kangarli</em></h1>
-        <div class="maison-rule maison-rule-center maison-rule-light"></div>
-        <p class="maison-hero-sub">
-            Every piece passes through many hands before it earns our name.
-            These are the masters who shape it — and the rare houses we are proud to stand beside.
-        </p>
+{% for m in masters %}
+<article class="wide person" id="{{ m.slug }}">
+    {% if m.display_photo %}
+    <img class="toned" src="{{ m.display_photo|photo:1100 }}" alt="{{ m.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+    {% else %}
+    <div class="person-letter" aria-hidden="true">{{ m.name|first|upper }}</div>
+    {% endif %}
+    <div>
+        <h2>{{ m.name }}</h2>
+        <p class="quiet">{{ m.region }}</p>
+        {% if m.title %}<p>{{ m.title }}</p>{% endif %}
+        <p class="quiet">{{ m.description }}</p>
     </div>
-</section>
+</article>
+{% endfor %}
 
-<!-- In-House Masters -->
-<section class="maison-masters">
-    <div class="container">
-        <div class="text-center mb-5 reveal">
-            <p class="maison-overline">In-House Masters</p>
-            <h2 class="maison-section-title">The Atelier</h2>
-            <div class="maison-rule maison-rule-center"></div>
-        </div>
-
-        {% for m in masters %}
-        <article id="{{ m.slug }}" class="maison-master row align-items-center g-4 g-lg-5 {% cycle '' 'flip' %}">
-            <div class="col-lg-5 reveal">
-                <div class="maison-portrait">
-                    {% if m.display_photo %}
-                        <img src="{{ m.display_photo }}" alt="{{ m.name }}" class="maison-portrait-img">
-                    {% else %}
-                        <div class="maison-monogram"><span>{{ m.name|make_list|first|upper }}</span></div>
-                    {% endif %}
-                    <div class="maison-portrait-tag">{{ m.region }}</div>
-                </div>
+{% if partners %}
+<section class="paper">
+    <div class="wide">
+        <h2>{% trans "Partner houses" %}</h2>
+        {% for p in partners %}
+        <article class="house" id="{{ p.slug }}">
+            <div>
+                <h3>{{ p.name }}</h3>
+                <p class="quiet">{{ p.region }}</p>
             </div>
-            <div class="col-lg-7 reveal reveal-delay-1">
-                <p class="maison-overline">
-                    <span class="maison-index">{{ forloop.counter|stringformat:"02d" }}</span>{{ m.region }}
-                </p>
-                <h3 class="maison-master-name">{{ m.name }}</h3>
-                {% if m.title %}<p class="maison-master-title">{{ m.title }}</p>{% endif %}
-                <div class="maison-rule"></div>
-                <p class="maison-master-body">{{ m.description }}</p>
+            <div>
+                {% if p.display_photo %}<img src="{{ p.display_photo|photo:400 }}" alt="" loading="lazy">{% endif %}
+                <p>{{ p.description }}</p>
             </div>
         </article>
-        {% empty %}
-        <p class="text-center text-muted">Our masters will be introduced here soon.</p>
         {% endfor %}
     </div>
 </section>
-
-<!-- Curated Partners -->
-{% if partners %}
-<section class="maison-partners">
-    <div class="container">
-        <div class="text-center mb-5 reveal">
-            <p class="maison-overline maison-overline-light">By Invitation Only</p>
-            <h2 class="maison-section-title maison-section-title-light">Curated Partners</h2>
-            <div class="maison-rule maison-rule-center maison-rule-light"></div>
-            <p class="maison-partners-intro">
-                Beyond our own atelier, we extend our pages to a select few houses whose heritage and
-                standards mirror our own. We do not train them — we are simply honoured to present them
-                alongside our masters.
-            </p>
-        </div>
-        <div class="row justify-content-center g-4">
-            {% for p in partners %}
-            <div class="col-lg-9 reveal" id="{{ p.slug }}">
-                <div class="maison-partner-card">
-                    <div class="maison-partner-head">
-                        {% if p.display_photo %}
-                            <img src="{{ p.display_photo }}" alt="{{ p.name }}" class="maison-partner-logo">
-                        {% endif %}
-                        <div>
-                            <span class="maison-partner-flag">Curated Partner</span>
-                            <h3 class="maison-partner-name">{{ p.name }}</h3>
-                            <p class="maison-partner-region">{{ p.region }}</p>
-                        </div>
-                    </div>
-                    {% if p.title %}<p class="maison-partner-title">{{ p.title }}</p>{% endif %}
-                    <p class="maison-partner-body">{{ p.description }}</p>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
 {% endif %}
-
-<!-- CTA -->
-<section class="maison-cta">
-    <div class="container reveal">
-        <p class="maison-overline">From Their Hands to Yours</p>
-        <h2 class="maison-section-title">Wear Their Work</h2>
-        <div class="maison-rule maison-rule-center"></div>
-        <a href="{% url 'store:product_list' %}" class="maison-cta-btn">Explore the Collection</a>
-    </div>
-</section>
-
-<script>
-(function () {
-    document.documentElement.classList.add('js');
-    var els = document.querySelectorAll('.reveal');
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) {
-        els.forEach(function (el) { el.classList.add('is-visible'); });
-        return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-            if (e.isIntersecting) {
-                e.target.classList.add('is-visible');
-                io.unobserve(e.target);
-            }
-        });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach(function (el) { io.observe(el); });
-})();
-</script>
-
 {% endblock %}

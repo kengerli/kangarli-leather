@@ -487,3 +487,272 @@ msgid "Only %(counter)s piece left in stock."
 msgid_plural "Only %(counter)s pieces left in stock."
 msgstr[0] "Cəmi %(counter)s ədəd qalıb."
 msgstr[1] "Cəmi %(counter)s ədəd qalıb."
+
+msgid "Already a member?"
+msgstr "Artıq hesabınız var?"
+
+msgid "Atelier"
+msgstr "Atelye"
+
+msgid "Awaiting Payment"
+msgstr "Ödəniş gözlənilir"
+
+msgid "Brown leather satchel with brass buckles"
+msgstr "Mis toqqalı qəhvəyi dəri çanta"
+
+msgid "Confirmed"
+msgstr "Təsdiqlənib"
+
+msgid "Continue Shopping"
+msgstr "Alış-verişə davam et"
+
+msgid "Create Account"
+msgstr "Hesab yarat"
+
+msgid "Delivered"
+msgstr "Çatdırılıb"
+
+msgid "Don't have an account?"
+msgstr "Hesabınız yoxdur?"
+
+msgid "Engraved:"
+msgstr "Həkk:"
+
+msgid "Estimated Delivery"
+msgstr "Təxmini çatdırılma"
+
+msgid ""
+"Fiko, our AI stylist, searches the catalog by occasion, budget and style, "
+"and answers in your language."
+msgstr ""
+"Süni intellekt stilistimiz Fiko kataloqda münasibətə, büdcəyə və üsluba görə"
+" axtarır və sizin dilinizdə cavab verir."
+
+msgid ""
+"Good leather is not finished when it leaves the bench. It softens, darkens "
+"and takes the shape of its owner. Looked after, it lasts for decades."
+msgstr ""
+"Yaxşı dəri dəzgahdan çıxanda bitmiş sayılmır. O yumşalır, tündləşir və "
+"sahibinin formasını alır. Qulluq edilsə, onilliklər boyu qalır."
+
+msgid "Hands smoothing a brown hide on a workbench"
+msgstr "Əllər iş masasında qəhvəyi dərini hamarlayır"
+
+msgid ""
+"Kangarli Leather was founded in Baku in 2024. We bring together Azerbaijani "
+"makers and a few houses abroad whose work we admire, and sell only what we "
+"would keep ourselves."
+msgstr ""
+"Kangarli Leather 2024-cü ildə Bakıda yaranıb. Azərbaycan ustalarını və işini"
+" yüksək qiymətləndirdiyimiz bir neçə xarici evi bir araya gətiririk və "
+"yalnız özümüzə saxlayacağımız əşyaları satırıq."
+
+msgid "Letters and numbers only (max 25 characters)."
+msgstr "Yalnız hərf və rəqəmlər (ən çox 25 simvol)."
+
+msgid "Made to age"
+msgstr "Zamanla gözəlləşir"
+
+msgid "My Account"
+msgstr "Hesabım"
+
+msgid "Not sure what to choose?"
+msgstr "Nə seçəcəyinizi bilmirsiniz?"
+
+msgid "One less"
+msgstr "Bir ədəd az"
+
+msgid "One more"
+msgstr "Bir ədəd çox"
+
+msgid "Order"
+msgstr "Sifariş"
+
+msgid "Pages"
+msgstr "Səhifələr"
+
+msgid "Paid"
+msgstr "Ödənilib"
+
+msgid "Partner houses"
+msgstr "Tərəfdaş evlər"
+
+msgid "Password"
+msgstr "Şifrə"
+
+msgid "Pay Securely"
+msgstr "Təhlükəsiz ödə"
+
+msgid "Payment"
+msgstr "Ödəniş"
+
+msgid "Please correct the details below."
+msgstr "Aşağıdakı məlumatları düzəldin."
+
+msgid "Please correct the errors below:"
+msgstr "Aşağıdakı səhvləri düzəldin:"
+
+msgid "Please enter a valid delivery address (min 10 characters)."
+msgstr "Düzgün çatdırılma ünvanı yazın (ən azı 10 simvol)."
+
+msgid "Please select your city."
+msgstr "Şəhərinizi seçin."
+
+msgid "Qty:"
+msgstr "Say:"
+
+msgid "Quantity:"
+msgstr "Say:"
+
+msgid "Recent orders"
+msgstr "Son sifarişlər"
+
+msgid "Register"
+msgstr "Qeydiyyatdan keç"
+
+msgid "Save Changes"
+msgstr "Dəyişiklikləri saxla"
+
+msgid "Saved Pieces"
+msgstr "Seçilmişlər"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Shipped"
+msgstr "Göndərilib"
+
+msgid "Sign In"
+msgstr "Daxil ol"
+
+msgid "Signed Out"
+msgstr "Hesabdan çıxdınız"
+
+msgid "Size:"
+msgstr "Ölçü:"
+
+msgid "Start typing your street address..."
+msgstr "Küçə ünvanını yazmağa başlayın..."
+
+msgid "Tap the heart on any piece to keep it here for later."
+msgstr "Məmulatı burada saxlamaq üçün ürək işarəsinə toxunun."
+
+msgid "Thank you."
+msgstr "Təşəkkür edirik."
+
+msgid ""
+"The hides come from around the world: Nile crocodile, python, American "
+"bison, horsehide. Each one is marked by the life of the animal, so no two "
+"pieces are the same."
+msgstr ""
+"Dərilər dünyanın hər yerindən gəlir: Nil timsahı, piton, Amerika bizonu, at "
+"dərisi. Hər biri heyvanın həyatının izini daşıyır, ona görə iki eyni məmulat"
+" yoxdur."
+
+msgid ""
+"The people who cut, stitch and finish our leather, and the houses we are "
+"proud to stand beside."
+msgstr ""
+"Dərimizi biçən, tikən və işləyən insanlar və yanında olmaqdan qürur "
+"duyduğumuz evlər."
+
+msgid "Things built to last are worth more than things built to be replaced."
+msgstr "Uzunömürlü əşya əvəz olunmaq üçün yaradılandan dəyərlidir."
+
+msgid "This store runs on Stripe's sandbox — no real charges. Use test card"
+msgstr ""
+"Mağaza Stripe-ın sınaq rejimində işləyir, real ödəniş yoxdur. Sınaq kartı:"
+
+msgid "any future expiry date, any CVC."
+msgstr "istənilən gələcək tarix, istənilən CVC."
+
+msgid "Tracking Number"
+msgstr "İzləmə nömrəsi"
+
+msgid "Used for order confirmations and tracking updates."
+msgstr "Sifariş təsdiqi və izləmə məlumatı üçün istifadə olunur."
+
+msgid "Username"
+msgstr "İstifadəçi adı"
+
+msgid "View My Orders"
+msgstr "Sifarişlərimə bax"
+
+msgid "View all"
+msgstr "Hamısına bax"
+
+msgid "Welcome,"
+msgstr "Xoş gəlmisiniz,"
+
+msgid "You haven't placed any orders yet."
+msgstr "Hələ sifarişiniz yoxdur."
+
+msgid "Your bag is empty."
+msgstr "Səbətiniz boşdur."
+
+msgid ""
+"Your order is being processed. We will email you a confirmation as soon as "
+"the payment clears."
+msgstr ""
+"Sifarişiniz işlənir. Ödəniş təsdiqlənən kimi sizə e-poçtla xəbər "
+"göndərəcəyik."
+
+msgid "Your session has been closed. Thank you for visiting."
+msgstr "Sessiyanız bağlandı. Gəldiyiniz üçün təşəkkür edirik."
+
+msgid "Your wishlist is empty."
+msgstr "Seçilmişlər siyahınız boşdur."
+
+msgid "Please fill in your name, email and message."
+msgstr "Ad, e-poçt və mesajı doldurun."
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Subject"
+msgstr "Mövzu"
+
+msgid "Select a topic"
+msgstr "Mövzu seçin"
+
+msgid "An order"
+msgstr "Sifariş haqqında"
+
+msgid "A product"
+msgstr "Məhsul haqqında"
+
+msgid "A custom piece"
+msgstr "Fərdi sifariş"
+
+msgid "A return or exchange"
+msgstr "Qaytarma və ya dəyişdirmə"
+
+msgid "Something else"
+msgstr "Başqa"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Send Message"
+msgstr "Göndər"
+
+msgid "Baku, Azerbaijan"
+msgstr "Bakı, Azərbaycan"
+
+msgid "Old City, Icheri Sheher"
+msgstr "İçərişəhər"
+
+msgid "Mon–Sat, 10:00–19:00"
+msgstr "B.e.–Şənbə, 10:00–19:00"
+
+msgid "Sending..."
+msgstr "Göndərilir..."
+
+msgid "Message sent. We will reply within 24 hours."
+msgstr "Mesaj göndərildi. 24 saat ərzində cavab verəcəyik."
+
+msgid "Something went wrong."
+msgstr "Xəta baş verdi."
+
+msgid "Connection error. Please try again."
+msgstr "Bağlantı xətası. Yenidən cəhd edin."

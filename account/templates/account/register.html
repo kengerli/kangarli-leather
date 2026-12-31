@@ -1,68 +1,28 @@
 {% extends "store/base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "Join the Heritage" %} - Kangarli Leather{% endblock %}
+{% block title %}{% trans "Create Account" %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
-
-<div class="auth-wrapper py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6 col-xl-5">
-                <div class="auth-card p-4 p-md-5">
-                    
-                    <div class="text-center mb-5">
-                        <h2 class="auth-header text-uppercase fw-bold mb-3">{% trans "Create Account" %}</h2>
-                        <div style="width: 40px; height: 2px; background-color: #b08c3e; margin: 0 auto 15px;"></div>
-                        <p class="text-muted small fst-italic" style="font-family: 'Playfair Display', serif;">{% trans "Join the Kangarli Leather heritage" %}</p>
-                    </div>
-
-                    <div class="premium-form">
-                        <form method="post" action="{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
-                            {% csrf_token %}
-                            
-                            {% if user_form.errors %}
-                                <div class="alert rounded-0 mb-4 p-3 premium-error-box text-center">
-                                    <i class="bi bi-exclamation-diamond me-2"></i> {% trans "Please correct the details below." %}
-                                </div>
-                            {% endif %}
-
-                            {% for field in user_form %}
-                                <div class="mb-4">
-                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                                    {{ field }}
-                                    
-                                    {% for error in field.errors %}
-                                        <span class="premium-field-error d-block mt-2"><i class="bi bi-info-circle me-1"></i>{{ error }}</span>
-                                    {% endfor %}
-
-                                    {% if field.help_text %}
-                                        {% if field.name == 'username' %}
-                                            <span class="helptext">{% trans "Letters and numbers only (max 25 characters)." %}</span>
-                                        {% else %}
-                                            <span class="helptext">{{ field.help_text|safe }}</span>
-                                        {% endif %}
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-
-                            <button type="submit" class="btn btn-auth w-100 py-3 mt-2 mb-4 shadow-none">
-                                {% trans "Register" %}
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="text-center mt-2 border-top pt-4" style="border-color: #f1ebe4 !important;">
-                        <p class="text-muted small mb-0">
-                            {% trans "Already a member?" %} 
-                            <a href="{% url 'account:login' %}" class="auth-link fw-bold text-uppercase ms-1" style="font-size: 0.75rem; letter-spacing: 1px;">{% trans "Log In" %}</a>
-                        </p>
-                    </div>
-
-                </div>
-            </div>
+<div class="wide slim">
+    <h1>{% trans "Create Account" %}</h1>
+    <form method="post" action="{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" class="fields">
+        {% csrf_token %}
+        {% if user_form.errors %}<p class="form-error" role="alert">{% trans "Please correct the details below." %}</p>{% endif %}
+        {% for field in user_form %}
+        <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            {% if field.name == 'username' %}<p class="quiet">{% trans "Letters and numbers only (max 25 characters)." %}</p>
+            {% elif field.help_text %}<div class="quiet">{{ field.help_text|safe }}</div>{% endif %}
         </div>
-    </div>
+        {% endfor %}
+        <button type="submit" class="solid solid-dark">{% trans "Register" %}</button>
+    </form>
+    <p class="quiet">{% trans "Already a member?" %}</p>
+    <a href="{% url 'account:login' %}" class="line-link">{% trans "Log In" %}</a>
 </div>
 
 <script>

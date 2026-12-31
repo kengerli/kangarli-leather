@@ -23,11 +23,11 @@
     </div>
 
     {% if not request.user.is_authenticated %}
-    <div class="text-center py-3 mb-4" style="background: var(--cream); border: 1px solid var(--hairline); color: var(--saddle); font-size: 0.9rem;">
+    <div class="text-center py-3 mb-4" >
         <i class="bi bi-lock me-2"></i>
         {% url 'store:ai_stylist' as stylist_url %}
         {% trans "Please log in to chat with Fiko." %}
-        <a href="{% url 'account:login' %}?next={{ stylist_url }}" class="link-underline ms-2" style="font-size: 0.7rem;">{% trans "Log In" %}</a>
+        <a href="{% url 'account:login' %}?next={{ stylist_url }}" class="line-link ms-2">{% trans "Log In" %}</a>
     </div>
     {% endif %}
 

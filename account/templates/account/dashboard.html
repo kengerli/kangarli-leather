@@ -1,130 +1,51 @@
 {% extends "store/base.html" %}
 {% load i18n %}
-{% block title %}{% trans "My Account" %} — Kangarli Leather{% endblock %}
+
+{% block title %}{% trans "My Account" %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
-<div class="acc-wrap">
+<div class="wide">
+    <header class="shop-head"><h1>{% trans "Welcome," %} {{ request.user.first_name|default:request.user.username }}</h1></header>
+    {% include "account/_nav.html" with tab="dashboard" %}
 
-    <!-- Header -->
-    <div class="acc-header" data-reveal>
-        <p class="acc-overline">{% trans "Member Area" %}</p>
-        <h1 class="acc-title">{% trans "My Account" %}</h1>
-        <div class="acc-rule"></div>
-        <p class="acc-welcome">{% trans "Welcome," %} {{ request.user.first_name|default:request.user.username }}</p>
-    </div>
+    <section>
+        <div class="acc-head">
+            <h2>{% trans "Recent orders" %}</h2>
+            {% if orders %}<a href="{% url 'orders:user_orders' %}" class="line-link">{% trans "View all" %}</a>{% endif %}
+        </div>
+        {% for order in orders|slice:":3" %}
+        <p class="row-line">
+            <span>{% trans "Order" %} #{{ order.id }}<span class="quiet">{{ order.created|date:"j E Y" }}, {% if order.paid %}{% trans "Paid" %}{% else %}{% trans "Awaiting Payment" %}{% endif %}</span></span>
+            <span>{{ order.get_total_with_delivery|floatformat:"-2g" }} AZN</span>
+        </p>
+        {% empty %}
+        <p class="quiet">{% trans "You haven't placed any orders yet." %}</p>
+        {% endfor %}
+    </section>
 
-    <div class="row g-0">
-
-        <!-- Sidebar Nav -->
-        <div class="col-lg-3">
-            <nav class="acc-nav">
-                <a href="{% url 'account:dashboard' %}" class="acc-nav-item acc-nav-active">
-                    <i class="bi bi-grid"></i>
-                    <span>{% trans "Dashboard" %}</span>
-                </a>
-                <a href="{% url 'orders:user_orders' %}" class="acc-nav-item">
-                    <i class="bi bi-box-seam"></i>
-                    <span>{% trans "Order History" %}</span>
-                </a>
-                <a href="{% url 'store:wishlist' %}" class="acc-nav-item">
-                    <i class="bi bi-heart"></i>
-                    <span>{% trans "Wishlist" %}</span>
-                    {% if favorites.count %}
-                        <span class="acc-nav-badge">{{ favorites.count }}</span>
-                    {% endif %}
-                </a>
-                <a href="{% url 'account:settings' %}" class="acc-nav-item">
-                    <i class="bi bi-sliders"></i>
-                    <span>{% trans "Settings" %}</span>
-                </a>
-                <div class="acc-nav-divider"></div>
-                <form action="{% url 'account:logout' %}" method="post" class="m-0">
+    <section class="strip" id="wishlist-section">
+        <div class="acc-head">
+            <h2>{% trans "Saved Pieces" %}</h2>
+            {% if favorites %}<a href="{% url 'store:wishlist' %}" class="line-link">{% trans "View all" %}</a>{% endif %}
+        </div>
+        {% if favorites %}
+        <div>
+            {% for fav in favorites|slice:":4" %}
+            {% with product=fav.product %}
+            <article class="piece">
+                <form action="{% url 'store:toggle_favorite' product.id %}" method="post" class="fav-form">
                     {% csrf_token %}
-                    <button type="submit" class="acc-nav-item acc-nav-logout w-100">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span>{% trans "Log Out" %}</span>
-                    </button>
+                    <button type="submit" class="catalog-heart" aria-label="{% trans 'Remove' %}"><i class="bi bi-heart-fill"></i></button>
                 </form>
-            </nav>
+                {% include "store/product/_piece.html" %}
+            </article>
+            {% endwith %}
+            {% endfor %}
         </div>
-
-        <!-- Main Content -->
-        <div class="col-lg-9">
-            <div class="acc-content">
-
-                <!-- Stats -->
-                <div class="acc-stats">
-                    <div class="acc-stat-card">
-                        <p class="acc-stat-label">{% trans "Total Orders" %}</p>
-                        <p class="acc-stat-num">{{ orders.count }}</p>
-                        <p class="acc-stat-sub">{% trans "lifetime purchases" %}</p>
-                    </div>
-                    <div class="acc-stat-card">
-                        <p class="acc-stat-label">{% trans "Saved Items" %}</p>
-                        <p class="acc-stat-num">{{ favorites.count }}</p>
-                        <p class="acc-stat-sub">{% trans "in your wishlist" %}</p>
-                    </div>
-                </div>
-
-                <!-- Wishlist -->
-                <div id="wishlist-section" class="acc-section">
-                    <div class="acc-section-header d-flex justify-content-between align-items-end flex-wrap gap-2">
-                        <div>
-                            <p class="acc-section-label">{% trans "Wishlist" %}</p>
-                            <h3 class="acc-section-title">{% trans "Saved Pieces" %}</h3>
-                        </div>
-                        {% if favorites %}
-                        <a href="{% url 'store:wishlist' %}" class="link-underline">{% trans "View all" %}</a>
-                        {% endif %}
-                    </div>
-
-                    {% if favorites %}
-                        <div class="row row-cols-2 row-cols-md-3 g-3">
-                            {% for fav in favorites %}
-                                <div class="col">
-                                    <div class="acc-product-card">
-                                        <form action="{% url 'store:toggle_favorite' fav.product.id %}" method="post">
-                                            {% csrf_token %}
-                                            <button type="submit" class="acc-heart border-0 p-0" aria-label="{% trans 'Remove' %}">
-                                                <i class="bi bi-heart-fill" style="color: #b08c3e;"></i>
-                                            </button>
-                                        </form>
-                                        <a href="{% url 'store:product_detail' fav.product.id fav.product.slug %}"
-                                           class="acc-product-img-wrap">
-                                            {% if fav.product.image %}
-                                                <img src="{{ fav.product.image.url }}"
-                                                     alt="{{ fav.product.name }}"
-                                                     class="acc-product-img">
-                                            {% else %}
-                                                <img src="https://placehold.co/400x400?text=No+Image"
-                                                     alt="{% trans 'No image' %}" class="acc-product-img">
-                                            {% endif %}
-                                        </a>
-                                        <div class="acc-product-info">
-                                            <a href="{% url 'store:product_detail' fav.product.id fav.product.slug %}"
-                                               class="text-decoration-none">
-                                                <p class="acc-product-name">{{ fav.product.name }}</p>
-                                            </a>
-                                            <p class="acc-product-artisan">{{ fav.product.artisan.name }}</p>
-                                            <p class="acc-product-price">{{ fav.product.price|floatformat:"-2g" }} AZN</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="acc-empty">
-                            <i class="bi bi-heart acc-empty-icon"></i>
-                            <p class="acc-empty-text">{% trans "Your wishlist is empty." %}</p>
-                            <a href="{% url 'store:product_list' %}" class="acc-empty-btn">
-                                {% trans "Explore Collection" %}
-                            </a>
-                        </div>
-                    {% endif %}
-                </div>
-
-            </div>
-        </div>
-    </div>
+        {% else %}
+        <p class="quiet">{% trans "Your wishlist is empty." %}</p>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

@@ -1,169 +1,75 @@
 {% extends "store/base.html" %}
 {% load i18n %}
-{% block title %}Checkout — Kangarli Leather{% endblock %}
+{% block title %}{% trans "Checkout" %} — Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
+<div class="wide">
+    <header class="shop-head"><h1>{% trans "Checkout" %}</h1></header>
 
-<div class="py-5">
-    <div class="container">
+    <div class="split">
+        <form method="post" action="{% url 'orders:order_create' %}" id="checkoutForm" class="fields">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="form-error" role="alert">
+                <p>{% trans "Please correct the errors below:" %}</p>
+                <ul>
+                    {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+                    {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
 
-        <div class="mb-5">
-            <p style="font-size: 0.65rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: #9a8880; margin-bottom: 8px;">
-                {% trans "Secure Checkout" %}
+            <div class="fields-two">
+                <div><label for="{{ form.first_name.id_for_label }}">{% trans "First Name" %}</label>{{ form.first_name }}</div>
+                <div><label for="{{ form.last_name.id_for_label }}">{% trans "Last Name" %}</label>{{ form.last_name }}</div>
+            </div>
+            <div><label for="{{ form.email.id_for_label }}">{% trans "Email Address" %}</label>{{ form.email }}</div>
+            <div>
+                <label for="citySelect">{% trans "City" %}</label>
+                <select name="city" id="citySelect" required>
+                    <option value="">{% trans "Select your city" %}</option>
+                    <option>Baku</option>
+                    <option>Ganja</option>
+                    <option>Sumqayit</option>
+                    <option>Mingachevir</option>
+                    <option>Nakhchivan</option>
+                    <option>Lankaran</option>
+                    <option>Shirvan</option>
+                    <option>Shaki</option>
+                    <option>Yevlakh</option>
+                    <option>Khankendi</option>
+                    <option>Other</option>
+                </select>
+                <p class="field-error" id="cityError">{% trans "Please select your city." %}</p>
+            </div>
+            <div class="position-relative">
+                <label for="addressInput">{% trans "Full Delivery Address" %}</label>
+                <input type="text" name="address" id="addressInput" autocomplete="off" required minlength="10"
+                       placeholder="{% trans 'Start typing your street address...' %}">
+                <div id="addressSuggestions"></div>
+                <p class="field-error" id="addressError">{% trans "Please enter a valid delivery address (min 10 characters)." %}</p>
+            </div>
+            <button type="submit" class="solid solid-dark" id="checkoutBtn">{% trans "Continue to Payment" %}</button>
+        </form>
+
+        <aside class="summary">
+            <h2>{% trans "Your Order" %}</h2>
+            {% for item in cart %}
+            <p class="row-line">
+                <span>{{ item.product.name }}
+                    <span class="quiet">{% trans "Qty:" %} {{ item.quantity }}{% if item.size and item.size != 'Standard' %}, {{ item.size }}{% endif %}{% if item.engraving %}, “{{ item.engraving }}”{% endif %}</span>
+                </span>
+                <span>{{ item.total_price|floatformat:"-2g" }} AZN</span>
             </p>
-            <h1 class="checkout-header fw-bold text-uppercase mb-1" style="font-size: clamp(1.5rem, 5vw, 2.2rem);">{% trans "Checkout" %}</h1>
-            <div style="width: 36px; height: 2px; background: #1a0f0c; margin-top: 12px;"></div>
-        </div>
-
-        <div class="row g-4 g-lg-5">
-
-            <!-- Form -->
-            <div class="col-lg-7 order-lg-1 order-2">
-                <div class="premium-form">
-                    <form method="post" action="{% url 'orders:order_create' %}" id="checkoutForm">
-                        {% csrf_token %}
-
-                        {% if form.errors %}
-                            <div class="premium-error-box p-3 mb-4">
-                                {% trans "Please correct the errors below:" %}
-                                <ul class="mb-0 mt-2" style="font-size: 0.85rem;">
-                                    {% for field in form %}
-                                        {% for error in field.errors %}
-                                            <li>{{ field.label }}: {{ error }}</li>
-                                        {% endfor %}
-                                    {% endfor %}
-                                    {% for error in form.non_field_errors %}
-                                        <li>{{ error }}</li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        {% endif %}
-
-                        <div class="row">
-                            <div class="col-md-6 mb-4">
-                                <label>{% trans "First Name" %}</label>
-                                {{ form.first_name }}
-                            </div>
-                            <div class="col-md-6 mb-4">
-                                <label>{% trans "Last Name" %}</label>
-                                {{ form.last_name }}
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label>{% trans "Email Address" %}</label>
-                            {{ form.email }}
-                        </div>
-
-                        <div class="mb-4">
-                            <label>{% trans "City" %}</label>
-                            <select name="city" id="citySelect" required>
-                                <option value="">{% trans "Select your city" %}</option>
-                                <option>Baku</option>
-                                <option>Ganja</option>
-                                <option>Sumqayit</option>
-                                <option>Mingachevir</option>
-                                <option>Nakhchivan</option>
-                                <option>Lankaran</option>
-                                <option>Shirvan</option>
-                                <option>Shaki</option>
-                                <option>Yevlakh</option>
-                                <option>Khankendi</option>
-                                <option>Other</option>
-                            </select>
-                            <p class="field-error" id="cityError">{% trans "Please select your city." %}</p>
-                        </div>
-
-                        <div class="mb-4 position-relative">
-                            <label>{% trans "Full Delivery Address" %}</label>
-                            <input type="text"
-                                   name="address"
-                                   id="addressInput"
-                                   placeholder="{% trans 'Start typing your street address...' %}"
-                                   autocomplete="off"
-                                   required
-                                   minlength="10">
-                            <div id="addressSuggestions"></div>
-                            <p class="field-error" id="addressError">{% trans "Please enter a valid delivery address (min 10 characters)." %}</p>
-                        </div>
-
-                        <button type="submit" class="btn btn-checkout w-100 py-3 mt-2" id="checkoutBtn">
-                            {% trans "Continue to Payment" %} <i class="bi bi-arrow-right ms-2"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Order Summary -->
-            <div class="col-lg-5 order-lg-2 order-1">
-                <div class="order-summary-card p-4 p-md-5" style="position: sticky; top: 100px;">
-                    <p style="font-size: 0.65rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #9a8880; margin-bottom: 6px;">
-                        {% trans "Your Order" %}
-                    </p>
-                    <h4 class="checkout-header fw-bold mb-4 pb-3" style="font-size: 1.3rem; border-bottom: 1px solid #e0d5cc;">
-                        {% trans "Order Summary" %}
-                    </h4>
-
-                    <ul class="list-unstyled mb-0">
-                        {% for item in cart %}
-                            <li class="d-flex justify-content-between py-3" style="border-bottom: 1px solid #f0e8e0;">
-                                <div class="pe-3">
-                                    <p class="mb-1" style="color: #1a0f0c; font-size: 0.88rem; line-height: 1.4; font-family: 'Playfair Display', serif;">{{ item.product.name }}</p>
-                                    <p class="mb-0 text-uppercase" style="font-size: 0.65rem; letter-spacing: 1.5px; color: #9a8880;">
-                                        {% trans "Qty:" %} {{ item.quantity }}
-                                        {% if item.size and item.size != 'Standard' %} · {{ item.size }}{% endif %}
-                                        {% if item.engraving %} · <span style="color: #c9a877;">"{{ item.engraving }}"</span>{% endif %}
-                                    </p>
-                                </div>
-                                <span class="fw-bold text-nowrap" style="color: #1a0f0c; font-size: 0.9rem;">
-                                    {{ item.total_price|floatformat:"-2g" }} AZN
-                                </span>
-                            </li>
-                        {% endfor %}
-                    </ul>
-
-                    <!-- Subtotal -->
-                    <div class="d-flex justify-content-between py-3" style="border-bottom: 1px solid #e0d5cc;">
-                        <span style="font-size: 0.78rem; color: #7a6a62; text-transform: uppercase; letter-spacing: 1px;">{% trans "Subtotal" %}</span>
-                        <span style="font-size: 0.88rem; color: #1a0f0c; font-weight: 600;">
-                            {{ cart.get_total_price|floatformat:"-2g" }} AZN
-                        </span>
-                    </div>
-
-                    <!-- Delivery -->
-                    <div class="d-flex justify-content-between py-3" style="border-bottom: 1px solid #e0d5cc;">
-                        <span style="font-size: 0.78rem; color: #7a6a62; text-transform: uppercase; letter-spacing: 1px;">{% trans "Delivery" %}</span>
-                        {% if not delivery_fee %}
-                            <span style="font-size: 0.82rem; color: #2e7d32; font-weight: 600;">{% trans "Free" %}</span>
-                        {% else %}
-                            <span style="font-size: 0.82rem; color: #1a0f0c; font-weight: 600;">{{ delivery_fee }} AZN</span>
-                        {% endif %}
-                    </div>
-
-                    {% if delivery_fee %}
-                        <p style="font-size: 0.72rem; color: #9a8880; margin: 8px 0 0; line-height: 1.6;">
-                            <i class="bi bi-info-circle me-1"></i>
-                            {% trans "Free delivery on orders over 500 AZN" %}
-                        </p>
-                    {% endif %}
-
-                    <!-- Total -->
-                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top: 2px solid #1a0f0c;">
-                        <span class="checkout-header fw-bold text-uppercase" style="font-size: 0.9rem; letter-spacing: 2px;">{% trans "Total" %}</span>
-                        <span class="checkout-header fw-bold" style="font-size: 1.4rem;" id="totalWithDelivery">
-                            {{ total_with_delivery|floatformat:"-2g" }} AZN
-                        </span>
-                    </div>
-
-                    <div class="text-center mt-4">
-                        <p style="font-size: 0.65rem; color: #9a8880; text-transform: uppercase; letter-spacing: 1.5px; margin: 0;">
-                            <i class="bi bi-shield-check me-1" style="color: #2e7d32;"></i>{% trans "SSL Secured Checkout" %}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-        </div>
+            {% endfor %}
+            <p class="row-line"><span>{% trans "Subtotal" %}</span><span>{{ cart.get_total_price|floatformat:"-2g" }} AZN</span></p>
+            <p class="row-line">
+                <span>{% trans "Delivery" %}{% if delivery_fee %}<span class="quiet">{% trans "Free delivery on orders over 500 AZN" %}</span>{% endif %}</span>
+                <span>{% if delivery_fee %}{{ delivery_fee }} AZN{% else %}{% trans "Free" %}{% endif %}</span>
+            </p>
+            <p class="row-line row-total"><span>{% trans "Total" %}</span><span id="totalWithDelivery">{{ total_with_delivery|floatformat:"-2g" }} AZN</span></p>
+        </aside>
     </div>
 </div>
 

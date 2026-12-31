@@ -1,116 +1,39 @@
 {% extends "store/base.html" %}
-{% block title %}Contact — Kangarli Leather{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Contact" %} — Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
-<div style="max-width: 1000px; margin: 0 auto;">
-
-    <!-- Header -->
-    <div class="text-center py-5" style="border-bottom: 1px solid #e8ddd4; margin-bottom: 0;">
-        <p style="font-size: 0.68rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: #9a8880; margin-bottom: 12px;">
-            Get In Touch
-        </p>
-        <h1 style="font-family: 'Playfair Display', serif; font-size: 2.6rem; color: #1a0f0c; font-weight: 500; letter-spacing: 0.5px; margin-bottom: 14px;">
-            Contact Us
-        </h1>
-        <div style="width: 40px; height: 2px; background: #1a0f0c; margin: 0 auto 16px;"></div>
-        <p style="max-width: 480px; margin: 0 auto; color: #7a6a62; font-size: 0.92rem; line-height: 1.85;">
-            Whether you have a question about an order, need styling advice, or want to discuss a custom piece — we're here.
-        </p>
-    </div>
-
-    <div class="row g-0">
-
-        <!-- Left: Contact Info -->
-        <div class="col-lg-4" style="border-right: 1px solid #e8ddd4; padding: 52px 40px;">
-
-            <div class="contact-info-block">
-                <p class="contact-info-label">Visit Us</p>
-                <p class="contact-info-val">Baku, Azerbaijan</p>
-                <p class="contact-info-sub">Old City, Icheri Sheher</p>
+<div class="wide">
+    <header class="shop-head"><h1>{% trans "Contact" %}</h1></header>
+    <div class="split">
+        <form id="contactForm" class="fields">
+            {% csrf_token %}
+            <div class="fields-two">
+                <div><label for="cName">{% trans "Name" %}</label><input id="cName" type="text" autocomplete="name" required></div>
+                <div><label for="cEmail">{% trans "Email Address" %}</label><input id="cEmail" type="email" autocomplete="email" required></div>
             </div>
-
-            <div class="contact-info-block">
-                <p class="contact-info-label">Call Us</p>
-                <a href="tel:+994502111111" class="contact-info-val contact-info-link">
-                    +994 50 211 11 11
-                </a>
-                <p class="contact-info-sub">Mon–Sat, 10:00–19:00</p>
+            <div>
+                <label for="cTopic">{% trans "Subject" %}</label>
+                <select id="cTopic">
+                    <option value="">{% trans "Select a topic" %}</option>
+                    <option value="Order Inquiry">{% trans "An order" %}</option>
+                    <option value="Product Question">{% trans "A product" %}</option>
+                    <option value="Custom Order">{% trans "A custom piece" %}</option>
+                    <option value="Return &amp; Exchange">{% trans "A return or exchange" %}</option>
+                    <option value="Other">{% trans "Something else" %}</option>
+                </select>
             </div>
-
-            <div class="contact-info-block">
-                <p class="contact-info-label">Email Us</p>
-                <a href="mailto:info@kangarli.az" class="contact-info-val contact-info-link">
-                    info@kangarli.az
-                </a>
-                <p class="contact-info-sub">We reply within 24 hours</p>
-            </div>
-
-        </div>
-
-        <!-- Right: Form -->
-        <div class="col-lg-8" style="padding: 52px 48px;">
-
-            <p style="font-size: 0.68rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #9a8880; margin-bottom: 6px;">
-                Send a Message
-            </p>
-            <h3 style="font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #1a0f0c; font-weight: 700; margin-bottom: 32px;">
-                How Can We Help?
-            </h3>
-
-            <form id="contactForm">
-                {% csrf_token %}
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <label class="contact-label">Full Name</label>
-                        <input type="text" class="contact-input" placeholder="Fikrat Kangarli" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="contact-label">Email Address</label>
-                        <input type="email" class="contact-input" placeholder="info@kangarli.az" required>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="contact-label">Subject</label>
-                    <select class="contact-input contact-select">
-                        <option value="">Select a topic</option>
-                        <option>Order Inquiry</option>
-                        <option>Product Question</option>
-                        <option>Custom Order</option>
-                        <option>Return & Exchange</option>
-                        <option>Other</option>
-                    </select>
-                </div>
-
-                <div class="mb-5">
-                    <label class="contact-label">Message</label>
-                    <textarea class="contact-input" rows="5"
-                              placeholder="Tell us what's on your mind..."
-                              style="resize: vertical; min-height: 140px;"></textarea>
-                </div>
-
-                <button type="submit" class="contact-btn" id="contactSubmitBtn">
-                    Send Message
-                </button>
-                <div id="contactFeedback" class="fade-message hidden mt-3"
-                     style="font-size: 0.8rem; font-weight: 600;"></div>
-            </form>
-        </div>
+            <div><label for="cMessage">{% trans "Message" %}</label><textarea id="cMessage" rows="5" required></textarea></div>
+            <button type="submit" class="solid solid-dark" id="contactSubmitBtn">{% trans "Send Message" %}</button>
+            <p id="contactFeedback" role="status" hidden></p>
+        </form>
+        <aside>
+            <p>{% trans "Baku, Azerbaijan" %}<br><span class="quiet">{% trans "Old City, Icheri Sheher" %}<br>{% trans "Mon–Sat, 10:00–19:00" %}</span></p>
+            <p><a href="tel:+994502111111">+994 50 211 11 11</a><br><a href="mailto:info@kangarli.az">info@kangarli.az</a></p>
+            <a href="{% url 'store:ai_stylist' %}" class="line-link">{% trans "Ask Fiko" %}</a>
+        </aside>
     </div>
-
-    <!-- Bottom strip -->
-    <div style="border-top: 1px solid #e8ddd4; padding: 32px 40px; display: flex; align-items: center; gap: 16px; background: #faf8f5;">
-        <i class="bi bi-stars" style="color: #c9a877; font-size: 1.1rem;"></i>
-        <p style="margin: 0; font-size: 0.85rem; color: #7a6a62; line-height: 1.6;">
-            Need personalised recommendations? Try
-            <a href="{% url 'store:ai_stylist' %}"
-               style="color: #1a0f0c; font-weight: 700; text-decoration: none; border-bottom: 1px solid #1a0f0c;">
-                Fiko, our AI Stylist
-            </a>
-            — available 24/7.
-        </p>
-    </div>
-
 </div>
 
 <script>
@@ -125,14 +48,14 @@
         const message = this.querySelector('textarea').value.trim();
 
         if (!name || !email || !message) {
-            feedback.className = 'fade-message small mt-3 fw-bold text-danger';
-            feedback.innerText = '❌ Please fill in all required fields.';
-            feedback.classList.remove('hidden');
+            feedback.className = 'form-error';
+            feedback.innerText = '{% trans 'Please fill in your name, email and message.' as t1 %}{{ t1|escapejs }}';
+            feedback.removeAttribute('hidden');
             return;
         }
 
         btn.disabled = true;
-        btn.textContent = 'Sending...';
+        btn.textContent = '{% trans "Sending..." as t2 %}{{ t2|escapejs }}';
 
         try {
             const response = await fetch("{% url 'store:contact' %}", {
@@ -147,22 +70,22 @@
             const data = await response.json();
 
             if (data.success) {
-                feedback.className = 'fade-message small mt-3 fw-bold text-success';
-                feedback.innerText = '✔ Message sent. We\'ll be in touch within 24 hours.';
+                feedback.className = 'quiet';
+                feedback.innerText = '{% trans 'Message sent. We will reply within 24 hours.' as t4 %}{{ t4|escapejs }}';
                 this.reset();
             } else {
-                feedback.className = 'fade-message small mt-3 fw-bold text-danger';
-                feedback.innerText = '❌ ' + (data.message || 'Something went wrong.');
+                feedback.className = 'form-error';
+                feedback.innerText = '' + (data.message || '{% trans 'Something went wrong.' as t5 %}{{ t5|escapejs }}');
             }
 
         } catch (err) {
-            feedback.className = 'fade-message small mt-3 fw-bold text-danger';
-            feedback.innerText = '❌ Connection error. Please try again.';
+            feedback.className = 'form-error';
+            feedback.innerText = '{% trans 'Connection error. Please try again.' as t6 %}{{ t6|escapejs }}';
         } finally {
-            feedback.classList.remove('hidden');
+            feedback.removeAttribute('hidden');
             btn.disabled = false;
-            btn.textContent = 'Send Message';
-            setTimeout(() => feedback.classList.add('hidden'), 5000);
+            btn.textContent = '{% trans "Send Message" as t3 %}{{ t3|escapejs }}';
+            setTimeout(() => feedback.setAttribute('hidden',''), 5000);
         }
     });
 </script>

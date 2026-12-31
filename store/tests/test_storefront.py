@@ -102,3 +102,20 @@ class ImageryTests(SimpleTestCase):
         self.assertIn('cut/jacket9_a1myp0.webp', showcase.cutout_url(product))
         product.image.name = 'products/2027/01/02/new_photo'
         self.assertEqual(showcase.cutout_url(product), '')
+
+
+class AccountPagesTests(TestCase):
+    def test_pages_render_signed_in_and_unpaid_order_has_no_certificate(self):
+        from django.contrib.auth.models import User
+        from orders.models import Order
+
+        user = User.objects.create_user("buyer", "b@example.com", "pass12345")
+        order = Order.objects.create(
+            user=user, first_name="B", last_name="B", email="b@example.com",
+            address="28 May Street 12", city="Baku",
+        )
+        self.client.force_login(user)
+        for name in ("account:dashboard", "account:settings", "orders:user_orders", "store:wishlist", "cart:cart_detail"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+        page = self.client.get(reverse("orders:user_orders"))
+        self.assertNotContains(page, reverse("orders:order_certificate", args=[order.id]))

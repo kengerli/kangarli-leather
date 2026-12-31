@@ -54,7 +54,7 @@ Run the test command above after touching anything in `orders/`, `cart/`, or `st
 
 ## Current frontend
 
-Server-rendered Django templates + Bootstrap 5 grid/components. `store/static/store/css/atelier.css` (loaded last) styles the header, footer, homepage, catalog and product page in the "dark atelier" look: near-black, large leather close-ups, Playfair 400, few words, no boxes or glow. `main.css` still styles every other page (cart, checkout, account, about, makers, care, contact, stylist).
+Server-rendered Django templates + Bootstrap 5 grid/components. `store/static/store/css/atelier.css` (loaded last) holds the "dark atelier" look used on every page: near-black, large leather close-ups, Playfair 400, few words, no boxes or glow. Pages set `{% block main_class %}`: `site-full` (dark) or `site-full paper page` (bag, checkout, account, contact). `main.css` still carries the older markup of the care guide and Fiko.
 
 - `/` is the editorial homepage (`store:home`), `/shop/` is the catalog (`store:product_list`). Old `/?q=…` links redirect.
 - `store/showcase.py` lists hand-made cut-outs and close-ups, keyed by the cover photo's file name, and the pieces with a fixed place on the homepage.

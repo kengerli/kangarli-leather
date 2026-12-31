@@ -1,84 +1,32 @@
 {% extends "store/base.html" %}
 {% load i18n %}
 
-{% block title %}Confirm Your Order - Kangarli Leather{% endblock %}
+{% block title %}{% trans "Payment" %} - Kangarli Leather{% endblock %}
+{% block main_class %}site-full paper page{% endblock %}
 
 {% block content %}
+<div class="wide slim">
+    <h1>{% trans "Payment" %}</h1>
+    <p class="quiet">{% trans "Order" %} #{{ order.id }}, {{ order.first_name }} {{ order.last_name }}</p>
 
-<div class="checkout-wrapper py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6">
-                <div class="invoice-card p-4 p-md-5">
-
-                    <div class="text-center mb-5 pt-2">
-                        <h2 class="invoice-header text-uppercase fw-bold mb-3">{% trans "Finalize Order" %}</h2>
-                        <div style="width: 50px; height: 2px; background-color: #b08c3e; margin: 0 auto 20px;"></div>
-                        <p class="text-muted fst-italic" style="font-family: 'Playfair Display', serif;">{% trans "Secure checkout for" %} {{ order.first_name }} {{ order.last_name }}</p>
-                    </div>
-
-                    <div class="bg-light p-4 mb-4" style="background-color: #fcfbf9 !important; border: 1px solid #f1ebe4;">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">{% trans "Order Reference" %}</span>
-                            <span class="fw-bold" style="color: #2e1f1a;">#{{ order.id }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">{% trans "Customer" %}</span>
-                            <span class="fw-bold" style="color: #2e1f1a;">{{ order.first_name }} {{ order.last_name }}</span>
-                        </div>
-                    </div>
-
-                    <h6 class="text-uppercase text-muted fw-bold mb-3 pb-2 border-bottom" style="letter-spacing: 1px; font-size: 0.75rem;">{% trans "Order Summary" %}</h6>
-
-                    <div class="mb-4">
-                        {% for item in order.items.all %}
-                        <div class="d-flex justify-content-between py-3 invoice-item align-items-center">
-                            <span style="color: #4a4a4a; font-size: 0.95rem; line-height: 1.4;">
-                                {{ item.product.name }}
-                                <span class="d-block text-muted small mt-1">{% trans "Quantity:" %} {{ item.quantity }} · {% trans "Size" %}: {{ item.size }}{% if item.engraving %} · “{{ item.engraving }}”{% endif %}</span>
-                            </span>
-                            <span class="fw-bold text-nowrap ms-3" style="color: #2e1f1a;">{{ item.get_cost|floatformat:"0g" }} AZN</span>
-                        </div>
-                        {% endfor %}
-                    </div>
-
-                    {% if delivery_fee %}
-                    <div class="d-flex justify-content-between py-2 text-muted">
-                        <span style="font-size: 0.9rem;">{% trans "Delivery" %}</span>
-                        <span style="font-size: 0.9rem;">{{ delivery_fee }} AZN</span>
-                    </div>
-                    {% endif %}
-                    <div class="d-flex justify-content-between align-items-center mb-5 py-3 border-top border-bottom" style="border-color: #2e1f1a !important;">
-                        <span class="invoice-header fs-5 fw-bold text-uppercase">{% trans "Total" %}</span>
-                        <span class="invoice-header fs-4 fw-bold" style="color: #2e1f1a;">{{ total_with_delivery|floatformat:"0g" }} AZN</span>
-                    </div>
-
-                    <form action="{% url 'orders:payment_process' %}" method="POST">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-pay w-100 py-3 mb-4 d-flex justify-content-center align-items-center">
-                            <i class="bi bi-lock-fill me-2 fs-5"></i> {% trans "Pay Securely" %}
-                        </button>
-                    </form>
-
-                    <div class="sandbox-note mb-4">
-                        <span class="sandbox-note-tag">{% trans "Demo mode" %}</span>
-                        {% trans "This store runs on Stripe's sandbox — no real charges. Use test card" %}
-                        <strong>4242&nbsp;4242&nbsp;4242&nbsp;4242</strong>,
-                        {% trans "any future expiry date, any CVC." %}
-                    </div>
-
-                    <div class="text-center">
-                        <p class="text-muted mb-2" style="font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase;">{% trans "Guaranteed safe & secure checkout" %}</p>
-                        <div class="d-flex justify-content-center gap-3 fs-3" style="color: #d7ccc8;">
-                            <i class="bi bi-stripe" title="Stripe"></i>
-                            <i class="bi bi-credit-card-fill" title="Credit Card"></i>
-                            <i class="bi bi-shield-check" title="Secure"></i>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
+    <div class="summary">
+        {% for item in order.items.all %}
+        <p class="row-line">
+            <span>{{ item.product.name }}<span class="quiet">{% trans "Quantity:" %} {{ item.quantity }}{% if item.size != 'Standard' %}, {% trans "Size" %} {{ item.size }}{% endif %}{% if item.engraving %}, “{{ item.engraving }}”{% endif %}</span></span>
+            <span>{{ item.get_cost|floatformat:"-2g" }} AZN</span>
+        </p>
+        {% endfor %}
+        {% if delivery_fee %}<p class="row-line"><span>{% trans "Delivery" %}</span><span>{{ delivery_fee }} AZN</span></p>{% endif %}
+        <p class="row-line row-total"><span>{% trans "Total" %}</span><span>{{ total_with_delivery|floatformat:"-2g" }} AZN</span></p>
+        <form action="{% url 'orders:payment_process' %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="solid solid-dark">{% trans "Pay Securely" %}</button>
+        </form>
     </div>
+    <p class="quiet">
+        {% trans "This store runs on Stripe's sandbox — no real charges. Use test card" %}
+        <strong>4242&nbsp;4242&nbsp;4242&nbsp;4242</strong>,
+        {% trans "any future expiry date, any CVC." %}
+    </p>
 </div>
 {% endblock %}
