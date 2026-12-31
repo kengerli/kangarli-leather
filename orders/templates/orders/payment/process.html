@@ -35,7 +35,7 @@
                         <div class="d-flex justify-content-between py-3 invoice-item align-items-center">
                             <span style="color: #4a4a4a; font-size: 0.95rem; line-height: 1.4;">
                                 {{ item.product.name }}
-                                <span class="d-block text-muted small mt-1">{% trans "Quantity:" %} {{ item.quantity }}</span>
+                                <span class="d-block text-muted small mt-1">{% trans "Quantity:" %} {{ item.quantity }} · {% trans "Size" %}: {{ item.size }}{% if item.engraving %} · “{{ item.engraving }}”{% endif %}</span>
                             </span>
                             <span class="fw-bold text-nowrap ms-3" style="color: #2e1f1a;">{{ item.get_cost|floatformat:"0g" }} AZN</span>
                         </div>

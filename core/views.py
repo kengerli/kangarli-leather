@@ -2,7 +2,10 @@ import logging
 
 from django.db import connection
 from django.http import HttpResponse, JsonResponse
+from django.shortcuts import render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
+from django_ratelimit.exceptions import Ratelimited
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +28,26 @@ def healthz(request):
     return JsonResponse({'status': 'ok'})
 
 
+def permission_denied(request, exception=None):
+    """403 page; rate-limited requests get a proper 429 (JSON for the APIs)."""
+    limited = isinstance(exception, Ratelimited)
+    status = 429 if limited else 403
+    message = (
+        _('Too many requests. Please wait a minute and try again.') if limited
+        else _('You do not have access to this page.')
+    )
+    if limited and (
+        request.content_type == 'application/json'
+        or 'application/json' in request.headers.get('Accept', '')
+        or request.path.startswith('/api/')
+    ):
+        return JsonResponse(
+            {'ok': False, 'success': False, 'message': message, 'error': message},
+            status=status,
+        )
+    return render(request, 'store/error.html', {'error': message}, status=status)
+
+
 @require_GET
 def robots_txt(request):
     """
@@ -33,8 +56,9 @@ def robots_txt(request):
     lines = [
         "User-agent: *",           # Для всех роботов
         "Disallow: /admin/",      # Скрыть админку
-        "Disallow: /accounts/",   # Скрыть профили пользователей
+        "Disallow: /account/",    # Скрыть профили пользователей
         "Disallow: /cart/",       # Скрыть корзину
+        "Disallow: /orders/",     # Скрыть заказы
         "Disallow: /search?",     # Скрыть поиск/фильтры
         "",
         "# Разрешить индексацию статики",

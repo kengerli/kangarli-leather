@@ -24,6 +24,6 @@ class CartAddProductForm(forms.Form):
         #    so the choices a customer sees always match the ProductVariant rows
         #    that actually hold stock. Default for products without one: Standard.
         if product:
-            self.fields['size'].choices = product.size_choices()
+            self.fields['size'].choices = product.offered_sizes()
         else:
             self.fields['size'].choices = [('Standard', 'Standard Size')]

@@ -339,13 +339,13 @@
                         </button>
 
                         {% if request.user.is_authenticated %}
-                            <a href="{% url 'store:toggle_favorite' product.id %}" class="btn-editorial-ghost px-4 wishlist-btn">
+                            <button type="submit" formaction="{% url 'store:toggle_favorite' product.id %}" formnovalidate class="btn-editorial-ghost px-4 wishlist-btn" aria-label="{% trans 'Add to Wishlist' %}">
                                 {% if is_favorite %}
                                     <i class="bi bi-heart-fill fs-5" style="color: #b08c3e;"></i>
                                 {% else %}
                                     <i class="bi bi-heart fs-5"></i>
                                 {% endif %}
-                            </a>
+                            </button>
                         {% endif %}
                     </div>
 
@@ -385,13 +385,16 @@
 
                 {% if request.user.is_authenticated %}
                     <div class="mt-3">
-                        <a href="{% url 'store:toggle_favorite' product.id %}" class="btn-editorial-ghost w-100 wishlist-btn">
+                        <form action="{% url 'store:toggle_favorite' product.id %}" method="post">
+                            {% csrf_token %}
+                        <button type="submit" class="btn-editorial-ghost w-100 wishlist-btn">
                             {% if is_favorite %}
                                 <i class="bi bi-heart-fill" style="color: #b08c3e;"></i> {% trans "Saved to Wishlist" %}
                             {% else %}
                                 <i class="bi bi-heart"></i> {% trans "Add to Wishlist" %}
                             {% endif %}
-                        </a>
+                        </button>
+                        </form>
                     </div>
                 {% endif %}
             {% endif %}

@@ -10,8 +10,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.ngrok-free.app', '.onrender.com']
-CSRF_TRUSTED_ORIGINS = ['https://*.ngrok-free.app', 'https://*.onrender.com']
+# Exact production host only: '.onrender.com' would trust every other Render
+# customer's subdomain. Render sets RENDER_EXTERNAL_HOSTNAME itself.
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'kangarli-leather.onrender.com']
+_extra_hosts = [os.getenv('RENDER_EXTERNAL_HOSTNAME', '')] + os.getenv('EXTRA_ALLOWED_HOSTS', '').split(',')
+ALLOWED_HOSTS += [h.strip() for h in _extra_hosts if h.strip() and h.strip() not in ALLOWED_HOSTS]
+CSRF_TRUSTED_ORIGINS = [
+    f'https://{h}' for h in ALLOWED_HOSTS if h not in ('localhost', '127.0.0.1')
+]
+if DEBUG:
+    # Tunnels are a local-development tool
+    ALLOWED_HOSTS.append('.ngrok-free.app')
+    CSRF_TRUSTED_ORIGINS.append('https://*.ngrok-free.app')
+
+# Header carrying the real visitor IP (see core/middleware.py). Cloudflare, which
+# fronts Render, overwrites CF-Connecting-IP on every request. Empty = ignore.
+TRUSTED_IP_HEADER = os.getenv(
+    'TRUSTED_IP_HEADER', 'HTTP_CF_CONNECTING_IP' if os.getenv('RENDER') else ''
+)
 
 # Application definition
 
@@ -41,6 +57,7 @@ INSTALLED_APPS = [
 SILENCED_SYSTEM_CHECKS = ['django_ratelimit.E003', 'django_ratelimit.W001']
 
 MIDDLEWARE = [
+    'core.middleware.RealClientIPMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -233,7 +250,9 @@ CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SECURE = False  # Set to True in production with HTTPS
 
 if not DEBUG:
-    #SECURE_SSL_REDIRECT = True
+    # Render terminates TLS. Its gunicorn setup already passes the scheme on;
+    # stating it here keeps https detection independent of that platform default.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
@@ -243,6 +262,8 @@ if not DEBUG:
 # --- AXES SETTINGS ---
 AXES_FAILURE_LIMIT = 8            # Number of attempts before lockout
 AXES_COOL_OFF_TIME = 0.25         # Lockout time in hours (can use fractions: 0.25 = 15 min)
+# Lock the (account, address) pair, so an attacker cannot lock out other people
+AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
 AXES_RESET_ON_SUCCESS = True      # Reset counter after successful login
 AXES_LOCKOUT_TEMPLATE = 'store/lockout.html'  
 

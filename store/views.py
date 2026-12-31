@@ -6,7 +6,7 @@ from .tryon import (
 )
 from django.core.files.base import ContentFile
 from cart.forms import CartAddProductForm
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.contrib import messages
 from django.views.decorators.http import require_POST, require_GET
 import json
@@ -22,6 +22,33 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from groq import Groq
 import re
+import logging
+import math
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db.models.functions import Coalesce
+from django_ratelimit.decorators import ratelimit
+from core.http import safe_referer
+from .tryon import clean_photo, TryOnError
+
+logger = logging.getLogger(__name__)
+
+
+def _is_email(value):
+    try:
+        validate_email(value)
+    except ValidationError:
+        return False
+    return True
+
+
+def _price_param(raw):
+    """A finite number from the query string, or None ('nan'/'inf' crash the ORM)."""
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) and abs(value) < 1e8 else None
 
 
 # ==================== STORE VIEWS ====================
@@ -65,18 +92,12 @@ def product_list(request, category_slug=None):
             products.filter(category=category)
         )
 
-    min_price = request.GET.get('min_price')
-    max_price = request.GET.get('max_price')
-    if min_price:
-        try:
-            products = products.filter(price__gte=float(min_price))
-        except ValueError:
-            pass
-    if max_price:
-        try:
-            products = products.filter(price__lte=float(max_price))
-        except ValueError:
-            pass
+    min_price = _price_param(request.GET.get('min_price'))
+    max_price = _price_param(request.GET.get('max_price'))
+    if min_price is not None:
+        products = products.filter(price__gte=min_price)
+    if max_price is not None:
+        products = products.filter(price__lte=max_price)
 
     query = request.GET.get('q')
     if query:
@@ -90,11 +111,11 @@ def product_list(request, category_slug=None):
 
     sort_by = request.GET.get('sort_by')
     if sort_by == 'price_asc':
-        products = products.order_by('price')
+        products = products.order_by('price', '-id')  # -id keeps pages stable on ties
     elif sort_by == 'price_desc':
-        products = products.order_by('-price')
+        products = products.order_by('-price', '-id')
     else:
-        products = products.order_by('-created')
+        products = products.order_by('-created', '-id')
 
     products = products.distinct()
 
@@ -118,7 +139,23 @@ def product_list(request, category_slug=None):
             'has_next': page_obj.has_next(),
         })
 
+    # Editorial homepage blocks only on the bare landing URL: once someone
+    # filters or searches they want results, not the hero again.
+    show_home = category is None and page_obj.number == 1 and not any(
+        request.GET.get(key) for key in ('q', 'min_price', 'max_price', 'sort_by')
+    )
+    featured_categories = []
+    if show_home:
+        featured_categories = (
+            Category.objects
+            .annotate(piece_count=Count('products', filter=Q(products__is_available=True)))
+            .filter(piece_count__gt=0)
+            .order_by('-piece_count', 'name')[:4]
+        )
+
     return render(request, 'store/product/list.html', {
+        'show_home': show_home,
+        'featured_categories': featured_categories,
         'category': category,
         'categories': categories,
         'products': page_obj,
@@ -207,6 +244,7 @@ def product_detail(request, id, slug):
 
 
 @require_POST
+@ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def tryon_create(request, product_id):
     """Virtual try-on: take a customer photo, return the garment on them.
 
@@ -225,14 +263,17 @@ def tryon_create(request, product_id):
     if not product.image:
         return JsonResponse({'ok': False, 'error': 'This product has no base image to try on.'}, status=400)
 
-    # Read the customer photo bytes before the file pointer is consumed on save.
-    person_bytes = upload.read()
-    upload.seek(0)
+    # The browser-supplied content type proves nothing: decode the file and keep
+    # only a re-encoded JPEG (drops any payload and the photo's GPS metadata).
+    try:
+        person_bytes = clean_photo(upload.read())
+    except TryOnError as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
 
     tryon = TryOnRequest(
         product=product,
         user=request.user if request.user.is_authenticated else None,
-        person_image=upload,
+        person_image=ContentFile(person_bytes, name='person.jpg'),
     )
     tryon.save()
 
@@ -256,6 +297,7 @@ def tryon_create(request, product_id):
 
 
 @require_GET
+@ratelimit(key='ip', rate='30/m', method='GET', block=True)
 def mannequin_tryon(request, product_id):
     """See a product on a fixed studio model — no photo upload needed.
 
@@ -272,7 +314,8 @@ def mannequin_tryon(request, product_id):
         return JsonResponse({'ok': False, 'error': 'This product has no base image.'}, status=400)
 
     # ?refresh=1 forces a fresh render (e.g. after swapping the mannequin photo).
-    force = request.GET.get('refresh') in ('1', 'true', 'yes')
+    # Staff only: every render costs an API call once a real engine is connected.
+    force = request.user.is_staff and request.GET.get('refresh') in ('1', 'true', 'yes')
     row = get_or_create_mannequin_tryon(product, key, regenerate=force)
     if row.status == 'done' and row.result_image:
         return JsonResponse({
@@ -288,6 +331,7 @@ def mannequin_tryon(request, product_id):
 
 
 @require_POST
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def stock_alert_subscribe(request, product_id):
     """'Notify me when back in stock' — works for guests and logged-in users."""
     product = get_object_or_404(Product, id=product_id)
@@ -295,7 +339,7 @@ def stock_alert_subscribe(request, product_id):
     if request.user.is_authenticated and not email:
         email = request.user.email
 
-    if not email or '@' not in email:
+    if not _is_email(email):
         messages.error(request, 'Please enter a valid email address.')
     else:
         alert, created = StockAlert.objects.get_or_create(
@@ -315,6 +359,7 @@ def stock_alert_subscribe(request, product_id):
 
 
 @login_required
+@require_POST
 def toggle_favorite(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     favorite, created = Favorite.objects.get_or_create(
@@ -327,12 +372,13 @@ def toggle_favorite(request, product_id):
     else:
         messages.success(request, f'"{product.name}" added to your wishlist.')
 
-    return HttpResponseRedirect(request.META.get('HTTP_REFERER', '/'))
+    return HttpResponseRedirect(safe_referer(request, 'store:wishlist'))
 
 
 # ==================== API ENDPOINTS ====================
 
 @require_GET
+@ratelimit(key='ip', rate='120/m', method='GET', block=True)
 def search_autocomplete(request):
     """Autocomplete suggestions for search"""
     query = request.GET.get('q', '').strip()
@@ -351,13 +397,14 @@ def search_autocomplete(request):
 
 @require_POST
 @csrf_protect
+@ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def newsletter_subscribe(request):
     """Newsletter subscription via AJAX"""
     try:
         data = json.loads(request.body)
         email = data.get('email', '').strip().lower()
 
-        if not email or '@' not in email or '.' not in email.split('@')[1]:
+        if not _is_email(email):
             return JsonResponse({
                 'success': False,
                 'message': 'Please enter a valid email address'
@@ -392,6 +439,7 @@ def ai_stylist(request):
 @require_POST
 @csrf_protect
 @login_required
+@ratelimit(key='user', rate='15/m', method='POST', block=True)
 def ai_stylist_api(request):
     if not settings.GROQ_API_KEY:
         return JsonResponse({'success': False, 'message': 'AI Stylist is currently unavailable.'}, status=503)
@@ -401,13 +449,16 @@ def ai_stylist_api(request):
         user_message = data.get('message', '').strip()
         conversation_history = data.get('history', [])
 
+        if len(user_message) > 1000 or not isinstance(conversation_history, list):
+            return JsonResponse({'success': False, 'message': 'Message is too long'}, status=400)
+
         if not user_message:
             return JsonResponse({'success': False, 'message': 'Empty message'}, status=400)
 
         base_products = (
             Product.objects
             .select_related('category', 'artisan')
-            .annotate(total_stock=Sum('variants__stock'))
+            .annotate(total_stock=Coalesce(Sum('variants__stock'), 'stock'))
             .filter(is_available=True, total_stock__gt=0)
             .distinct()
         )
@@ -467,7 +518,11 @@ def ai_stylist_api(request):
                 'url': f"/product/{p.id}/{p.slug}/",
                 # 'standard' products can be added to the bag straight from a
                 # chat card; sized ones link to the page to pick a size.
-                'size_type': p.resolved_size_type(),
+                'size_type': (
+                    'sized' if p.resolved_size_type() == 'standard'
+                    and [v for v, _ in p.offered_sizes()] != ['Standard']
+                    else p.resolved_size_type()
+                ),
             }
 
         product_catalog = "\n".join(catalog_items)
@@ -500,8 +555,10 @@ STRICT RULES:
 
         chat_messages = []
         for item in conversation_history[-10:]:
-            if item.get('role') in ('user', 'assistant'):
-                chat_messages.append({'role': item['role'], 'content': item['content']})
+            # The history comes from the browser: never forward it unchecked
+            if (isinstance(item, dict) and item.get('role') in ('user', 'assistant')
+                    and isinstance(item.get('content'), str)):
+                chat_messages.append({'role': item['role'], 'content': item['content'][:1500]})
         chat_messages.append({'role': 'user', 'content': user_message})
 
         client = Groq(api_key=settings.GROQ_API_KEY)
@@ -544,7 +601,8 @@ STRICT RULES:
             'products': recommended_products,
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception('AI stylist request failed')
         return JsonResponse({
             'success': False,
             'message': 'Stylist is unavailable right now. Please try again.'
@@ -557,6 +615,7 @@ def leather_care(request):
     return render(request, 'store/leather_care.html')
 from django.core.mail import EmailMessage
 
+@ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def contact(request):
     if request.method == 'POST':
         try:
@@ -566,7 +625,11 @@ def contact(request):
             subject = data.get('subject', 'General Inquiry').strip()
             message = data.get('message', '').strip()
 
-            if not all([name, email, message]):
+            # Header fields must stay on one line
+            name = ' '.join(name.split())[:100]
+            subject = ' '.join(subject.split())[:150]
+
+            if not all([name, message]) or not _is_email(email):
                 return JsonResponse({'success': False, 'message': 'Please fill in all fields.'}, status=400)
 
             email_body = f"""
@@ -595,7 +658,8 @@ Sent via kangarli.az contact form
 
             return JsonResponse({'success': True})
 
-        except Exception as e:
+        except Exception:
+            logger.exception('Contact form failed')
             return JsonResponse({'success': False, 'message': 'Something went wrong. Please try again.'}, status=500)
 
     return render(request, 'store/contact.html')

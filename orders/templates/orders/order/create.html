@@ -133,14 +133,14 @@
                     <!-- Delivery -->
                     <div class="d-flex justify-content-between py-3" style="border-bottom: 1px solid #e0d5cc;">
                         <span style="font-size: 0.78rem; color: #7a6a62; text-transform: uppercase; letter-spacing: 1px;">{% trans "Delivery" %}</span>
-                        {% if cart.get_total_price >= 500 %}
+                        {% if not delivery_fee %}
                             <span style="font-size: 0.82rem; color: #2e7d32; font-weight: 600;">{% trans "Free" %}</span>
                         {% else %}
-                            <span style="font-size: 0.82rem; color: #1a0f0c; font-weight: 600;">15 AZN</span>
+                            <span style="font-size: 0.82rem; color: #1a0f0c; font-weight: 600;">{{ delivery_fee }} AZN</span>
                         {% endif %}
                     </div>
 
-                    {% if cart.get_total_price < 500 %}
+                    {% if delivery_fee %}
                         <p style="font-size: 0.72rem; color: #9a8880; margin: 8px 0 0; line-height: 1.6;">
                             <i class="bi bi-info-circle me-1"></i>
                             {% trans "Free delivery on orders over 500 AZN" %}
@@ -151,7 +151,7 @@
                     <div class="d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top: 2px solid #1a0f0c;">
                         <span class="checkout-header fw-bold text-uppercase" style="font-size: 0.9rem; letter-spacing: 2px;">{% trans "Total" %}</span>
                         <span class="checkout-header fw-bold" style="font-size: 1.4rem;" id="totalWithDelivery">
-                            {{ cart.get_total_price|floatformat:"-2g" }} AZN
+                            {{ total_with_delivery|floatformat:"-2g" }} AZN
                         </span>
                     </div>
 
@@ -241,7 +241,7 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     // Address check
     const addr = addressInput.value.trim().toLowerCase();
     const tooShort = addr.length < 10;
-    const isBlacklisted = BLACKLIST.some(w => addr.includes(w));
+    const isBlacklisted = BLACKLIST.includes(addr);
 
     if (tooShort || isBlacklisted) {
         document.getElementById('addressError').style.display = 'block';

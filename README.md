@@ -147,7 +147,7 @@ Copy the `whsec_...` key it prints into your `.env` as `STRIPE_WEBHOOK_SECRET`.
 ### 5. Run tests
 
 ```bash
-python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics store.tests.test_ai_stylist core.tests --settings=core.settings_test -v 2
+python manage.py test orders.tests.test_webhook orders.tests.test_views store.tests.test_cart store.tests.test_models store.tests.test_stock_semantics store.tests.test_ai_stylist core.tests core.test_hardening account.tests --settings=core.settings_test -v 2
 ```
 
 ---

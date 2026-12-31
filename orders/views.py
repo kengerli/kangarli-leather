@@ -1,3 +1,5 @@
+import logging
+
 import stripe
 import datetime
 from django.conf import settings
@@ -19,6 +21,7 @@ from cart.cart import Cart
 from store.models import ProductVariant
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
+logger = logging.getLogger(__name__)
 
 
 # 10 order submissions per minute per authenticated user
@@ -26,7 +29,9 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 @ratelimit(key='user', rate='10/m', method='POST', block=True)
 def order_create(request):
     cart = Cart(request)
-    if len(cart) == 0:
+    # Materialised: iterating also prunes products hidden since they were added
+    items = list(cart)
+    if not items:
         return redirect('store:product_list')
 
     if request.method == 'POST':
@@ -36,21 +41,29 @@ def order_create(request):
                 # Re-validate stock at checkout: the cart only caps quantity
                 # at add-time, items can sell out before the order is placed.
                 # select_for_update locks the variant rows until commit.
+                # Lines differing only by engraving share one stock, so sum them.
+                wanted = {}
+                for item in items:
+                    key = (item['product'].id, item['size'])
+                    product, quantity = wanted.get(key, (item['product'], 0))
+                    wanted[key] = (product, quantity + item['quantity'])
+
                 insufficient = []
-                for item in cart:
-                    product = item['product']
+                for (_pid, size), (product, quantity) in sorted(
+                    wanted.items(), key=lambda pair: pair[0]
+                ):
                     variants = list(
                         ProductVariant.objects.select_for_update()
                         .filter(product=product)
                     )
                     if variants:
                         available = next(
-                            (v.stock for v in variants if v.size == item['size']), 0
+                            (v.stock for v in variants if v.size == size), 0
                         )
                     else:
                         available = product.stock
-                    if item['quantity'] > available:
-                        insufficient.append((product.name, item['size'], available))
+                    if quantity > available:
+                        insufficient.append((product.name, size, available))
 
                 if insufficient:
                     for name, size, available in insufficient:
@@ -75,7 +88,7 @@ def order_create(request):
                         size=item['size'],
                         engraving=item['engraving'],
                     )
-                    for item in cart
+                    for item in items
                 ])
 
             request.session['order_id'] = order.id
@@ -87,17 +100,27 @@ def order_create(request):
             'email': request.user.email,
         })
 
-    return render(request, 'orders/order/create.html', {'cart': cart, 'form': form})
+    subtotal = cart.get_total_price()
+    delivery_fee = 0 if subtotal >= Order.FREE_DELIVERY_THRESHOLD else Order.DELIVERY_FEE
+    return render(request, 'orders/order/create.html', {
+        'cart': cart,
+        'form': form,
+        'delivery_fee': delivery_fee,
+        'total_with_delivery': subtotal + delivery_fee,
+    })
 
 
 @login_required
 def payment_process(request):
     order_id = request.session.get('order_id')
     order = get_object_or_404(Order, id=order_id, user=request.user)
+    if order.paid:
+        # Back button / second tab after paying: never charge the same order twice
+        return redirect('orders:payment_done')
 
     if request.method == 'POST':
         success_url = request.build_absolute_uri(reverse('orders:payment_done'))
-        cancel_url = request.build_absolute_uri(reverse('store:product_list'))
+        cancel_url = request.build_absolute_uri(reverse('orders:payment_process'))
 
         line_items = []
         subtotal = 0
@@ -128,6 +151,15 @@ def payment_process(request):
                 'quantity': 1,
             })
 
+        # Close the page opened by an earlier attempt, so that two tabs cannot
+        # both be paid for one order.
+        previous_session = request.session.pop('stripe_session_id', None)
+        if previous_session:
+            try:
+                stripe.checkout.Session.expire(previous_session)
+            except stripe.StripeError:
+                logger.info('Checkout session for order %s was already closed', order.id)
+
         try:
             # No payment_method_types: Stripe automatically offers every method
             # enabled in the Dashboard — cards, Apple Pay, Google Pay, Link.
@@ -138,9 +170,12 @@ def payment_process(request):
                 cancel_url=cancel_url,
                 client_reference_id=order.id,
             )
+            request.session['stripe_session_id'] = str(checkout_session.id)
             return redirect(checkout_session.url, code=303)
-        except Exception as e:
-            return render(request, 'store/error.html', {'error': str(e)})
+        except Exception:
+            # Details go to the log; Stripe's message can expose configuration
+            logger.exception('Stripe checkout failed for order %s', order.id)
+            return render(request, 'store/error.html', status=502)
 
     delivery_fee = order.get_delivery_fee()
     total_with_delivery = order.get_total_with_delivery()

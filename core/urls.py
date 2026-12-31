@@ -27,4 +27,5 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
+handler403 = 'core.views.permission_denied'
 handler404 = 'store.views.custom_404'

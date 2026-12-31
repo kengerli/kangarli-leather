@@ -10,7 +10,7 @@ def send_premium_invoice(order):
     subject = f'Kangarli Leather - Receipt for Order #{order.id}'
     
     # 2. Plain text (in case the customer's email blocks HTML and images)
-    text_content = f'Howdy {order.first_name}! Your order #{order.id} is confirmed. Total: {order.get_total_cost()} AZN.'
+    text_content = f'Howdy {order.first_name}! Your order #{order.id} is confirmed. Total: {order.get_total_with_delivery()} AZN.'
     
     # 3. Most important: convert our beautiful HTML template to text,
     # passing the specific order data to it (so the name and price are substituted)

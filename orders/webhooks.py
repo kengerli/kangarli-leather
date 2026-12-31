@@ -30,8 +30,14 @@ def stripe_webhook(request):
     event_type = event.type if hasattr(event, 'type') else event.get('type')
     logger.info('Stripe webhook event: %s', event_type)
 
-    if event_type == 'checkout.session.completed':
+    # Delayed payment methods complete the session while still 'unpaid' and send
+    # async_payment_succeeded only once the money has actually arrived.
+    if event_type in ('checkout.session.completed',
+                      'checkout.session.async_payment_succeeded'):
         session = event.data.object if hasattr(event, 'data') else event['data']['object']
+        if getattr(session, 'payment_status', None) == 'unpaid':
+            logger.info('Session completed but not paid yet; waiting')
+            return HttpResponse(status=200)
         order_id = getattr(session, 'client_reference_id', None)
         logger.info('checkout.session.completed for order %r', order_id)
 

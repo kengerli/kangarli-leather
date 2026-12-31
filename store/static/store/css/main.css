@@ -3530,3 +3530,122 @@ html, body { overflow-x: clip; }
     text-transform: uppercase;
     color: #b08c3e;
 }
+
+/* ============================================================
+   ATELIER LAYER
+   Saddle stitch as the house signature, one heading voice across
+   account/checkout pages, homepage promises and category hides.
+   ============================================================ */
+
+/* ── Saddle stitch: the one decorative line of the brand ── */
+.home-promises,
+.site-footer {
+    background-image: repeating-linear-gradient(90deg, var(--gold) 0 9px, transparent 9px 15px);
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+}
+.site-footer { background-position: 0 8px; }
+
+/* ── One heading voice: sentence-case Playfair, no shouting capitals ── */
+.auth-header, .checkout-header, .invoice-header, .logout-header, .acc-title {
+    text-transform: none !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.5px;
+}
+.about-hero-title, .about-section-title { font-weight: 500; letter-spacing: 0.5px; }
+
+/* ── No stark white bands inside the warm canvas ── */
+.about-story { background: var(--canvas); }
+
+/* ── Homepage: promises ── */
+.home-promises {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    list-style: none;
+    margin: 0 0 72px;
+    padding: 28px 0 0;
+    text-align: center;
+}
+.home-promises strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: var(--ink);
+}
+.home-promises span { font-size: 0.82rem; color: var(--taupe); }
+
+/* ── Homepage: category hides ── */
+.home-hides { margin-bottom: 72px; }
+.home-hides-head { margin-bottom: 28px; }
+.home-hides-head h2 {
+    margin: 12px 0 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+}
+.home-hides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+.hide-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 4 / 5;
+    padding: 28px;
+    color: var(--cream);
+    text-decoration: none;
+    background: var(--leather) center / cover no-repeat;
+}
+.hide-tile-1 { background-image: linear-gradient(transparent 35%, rgba(22, 16, 12, 0.82)), url('../textures/hide-1.jpg'); }
+.hide-tile-2 { background-image: linear-gradient(transparent 35%, rgba(22, 16, 12, 0.82)), url('../textures/hide-2.jpg'); }
+.hide-tile-3 { background-image: linear-gradient(transparent 35%, rgba(22, 16, 12, 0.82)), url('../textures/hide-3.jpg'); }
+.hide-tile-4 { background-image: linear-gradient(transparent 35%, rgba(22, 16, 12, 0.82)), url('../textures/hide-4.jpg'); }
+/* Stitching sits inside the edge, as on a real panel */
+.hide-tile::before {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    border: 1px dashed rgba(233, 214, 178, 0.6);
+    border-radius: 3px;
+    transition: border-color 0.3s ease;
+    pointer-events: none;
+}
+.hide-tile:hover, .hide-tile:focus-visible { color: var(--cream); }
+.hide-tile:hover::before, .hide-tile:focus-visible::before { border-color: var(--gold-soft); border-style: solid; }
+.hide-tile-name { font-family: var(--font-display); font-size: 1.4rem; line-height: 1.2; }
+.hide-tile-count { font-size: 0.78rem; opacity: 0.85; margin-top: 4px; }
+
+/* ── Phone header: cart next to the menu button ── */
+.mobile-cart {
+    position: relative;
+    margin-left: auto;
+    padding: 10px 14px;
+    color: var(--ink);
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+/* ── Wishlist hearts are real buttons now (POST) ── */
+.fav-form { position: absolute; top: 4px; right: 4px; z-index: 10; margin: 0; }
+.catalog-card .catalog-heart { width: 44px; height: 44px; border: 0; }
+.acc-heart { background: transparent; line-height: 1; }
+.chat-product-card button.card-heart { background: transparent; }
+
+/* ── Keyboard focus must be visible everywhere ── */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+    .home-promises { grid-template-columns: 1fr; gap: 16px; margin-bottom: 48px; }
+    .home-hides { margin-bottom: 48px; }
+    .home-hides-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .hide-tile { padding: 22px; }
+    .hide-tile-name { font-size: 1.1rem; }
+}
