@@ -13,7 +13,7 @@
 {% for m in masters %}
 <article class="wide person" id="{{ m.slug }}">
     {% if m.display_photo %}
-    <img class="toned" src="{{ m.display_photo|photo:1100 }}" alt="{{ m.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+    <span class="frame"><img class="toned" src="{{ m.display_photo|photo:1100 }}" alt="{{ m.name }}"{% if not forloop.first %} loading="lazy"{% endif %}></span>
     {% else %}
     <div class="person-letter" aria-hidden="true">{{ m.name|first|upper }}</div>
     {% endif %}
